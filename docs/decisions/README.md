@@ -114,6 +114,7 @@ Add a decision at the top of its area's file with a date, **Status**, **Decision
 
 **Theme and motion**
 
+- [2026-12-06: The default theme gets a living background: drifting leaves, feedback on actions, small graphics](frontend.md#2026-12-06-the-default-theme-gets-a-living-background-drifting-leaves-feedback-on-actions-small-graphics)
 - [2026-12-06: Flat focal blocks, no glow, status-only pills, content-sized controls, Money 4 tabs + More](frontend.md#2026-12-06-flat-focal-blocks-no-glow-status-only-pills-content-sized-controls-money-4-tabs--more)
 - [2026-11-17: Packs style shared hooks, never layout; a separate "theme effects" setting scales atmosphere](frontend.md#2026-11-17-packs-style-shared-hooks-never-layout-a-separate-theme-effects-setting-scales-atmosphere)
 - [2026-11-17: Themes are packs: a manifest plus scoped CSS on `data-theme`, effects lazy-loaded](frontend.md#2026-11-17-themes-are-packs-a-manifest-plus-scoped-css-on-data-theme-effects-lazy-loaded)

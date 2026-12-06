@@ -326,6 +326,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
           {worthKnown.length > 1 ? (
             <svg
               aria-hidden
+              data-slot="sparkline"
               viewBox="0 0 100 40"
               preserveAspectRatio="none"
               className="h-24 w-full overflow-visible"

@@ -129,3 +129,20 @@ test("customize: hide and reorder widgets, saved across reloads", async ({ page 
   await page.getByRole("button", { name: "Save layout" }).click();
   await expect.poll(() => widgetTitles(page)).toEqual(WITH_DATA);
 });
+
+test("Folium's drifting leaves show with motion on, and go when the device asks for reduced motion", async ({
+  page,
+}) => {
+  await signUp(page);
+  await page.goto("/");
+  await waitForHydration(page);
+  // Decoration only: the whole background is hidden from assistive technology.
+  await expect(page.locator('[data-slot="ambient"]')).toHaveAttribute("aria-hidden", "true");
+  await expect(page.locator('[data-slot="theme-effects"] .default-leaf').first()).toBeAttached();
+
+  // The layer follows the setting live, without a reload.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator('[data-slot="theme-effects"]')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator('[data-slot="theme-effects"] .default-leaf').first()).toBeAttached();
+});

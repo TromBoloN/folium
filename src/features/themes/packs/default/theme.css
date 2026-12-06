@@ -1,9 +1,26 @@
 /*
  * Folium (default pack). The reference pack: copy its structure for a new one.
- * Colours, cards and shape come from the base tokens in app/globals.css, so this
- * pack only draws the background: a flat page with a faint film grain.
- * Every selector starts with [data-theme="default"]; keyframes start with "default-".
+ * Colours, cards and shape come from the base tokens in app/globals.css. This pack adds:
+ *   - the background: a still watermark of leaf veins and a faint film grain (the drifting
+ *     leaves are the effects layer, effects.tsx);
+ *   - feedback on actions: buttons and the add button, the check that completes a task;
+ *   - small graphics: sparklines unfold, the hero leaf sways, the logo wiggles, empty states sprout.
+ * Everything is flat (no glow, blur or gradients). Every selector starts with [data-theme="default"];
+ * keyframes start with "default-" and move only transform and opacity. Under "subtle" motion nothing
+ * moves (the :not([data-motion="subtle"]) guards); with motion off or reduced, globals.css removes it all.
  */
+
+/* Scene: leaf veins in two corners as one flat accent layer, drifting a few pixels over 80 s. Still when motion is off. */
+[data-theme="default"] .ambient::before {
+  inset: -4%;
+  background: var(--primary);
+  mask:
+    var(--leaf-veins) right -2% bottom -6% / min(78svh, 46rem) no-repeat,
+    var(--leaf-veins) left -3% top -4% / min(42svh, 24rem) no-repeat;
+  opacity: 0.055;
+  animation: default-drift 80s var(--ease-in-out) infinite alternate;
+  will-change: transform;
+}
 
 /* Texture: film grain in the text colour, stronger in dark mode (--grain-opacity). */
 [data-theme="default"] .ambient::after {
@@ -11,4 +28,143 @@
   background: var(--foreground);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   opacity: var(--grain-opacity);
+}
+
+/* Press and hover feel: buttons lift a pixel and press in; the phone add button turns its plus. */
+[data-theme="default"]:not([data-motion="subtle"]) [data-slot="button"] {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+[data-theme="default"]:not([data-motion="subtle"]) [data-slot="fab"] svg {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+@media (hover: hover) {
+  [data-theme="default"]:not([data-motion="subtle"])
+    [data-slot="button"]:not(:disabled, [aria-disabled="true"], [data-variant="link"], [data-variant="ghost"]):hover {
+    transform: translate3d(0, -1px, 0);
+  }
+  [data-theme="default"]:not([data-motion="subtle"]) [data-slot="fab"]:hover svg {
+    transform: rotate(90deg);
+  }
+}
+[data-theme="default"]:not([data-motion="subtle"]) [data-slot="button"]:not(:disabled, [aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+[data-theme="default"]:not([data-motion="subtle"]) [data-slot="fab"]:active svg {
+  transform: rotate(90deg);
+}
+
+/* Completion pop: while a task is being checked off (data-pending), the check pops and one flat ring leaves it. */
+[data-theme="default"]:not([data-motion="subtle"]) [data-slot="check"][data-pending] {
+  animation: default-check-pop var(--dur-base) var(--ease-out);
+}
+[data-theme="default"]:not([data-motion="subtle"]) [data-slot="check"][data-pending]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--tint);
+  pointer-events: none;
+  animation: default-check-ring 560ms var(--ease-out) both;
+}
+
+/* Graphics. Sparklines and the net-worth line unfold from the left after their card has appeared. */
+[data-theme="default"]:not([data-motion="subtle"]) [data-slot="sparkline"] {
+  transform-origin: left center;
+  animation: default-draw 800ms var(--ease-out) 280ms both;
+}
+/* The leaf on hero cards rocks slowly (the pack's second loop; the global loop pause doesn't reach it, so it's here). */
+[data-theme="default"]:not([data-motion="subtle"]) [data-slot="hero-art"] {
+  transform-origin: 85% 90%;
+  animation: default-leaf-sway 18s var(--ease-in-out) infinite alternate;
+}
+[data-theme="default"][data-tab-hidden] [data-slot="hero-art"] {
+  animation-play-state: paused;
+}
+/* The logo's leaf wiggles once when you hover it. */
+@media (hover: hover) {
+  [data-theme="default"]:not([data-motion="subtle"]) [data-slot="logo"]:hover svg {
+    transform-origin: 20% 90%;
+    animation: default-leaf-wiggle 600ms var(--ease-out);
+  }
+}
+/* Empty states sprout: the icon plate grows in with a little overshoot. */
+[data-theme="default"]:not([data-motion="subtle"]) [data-slot="empty-icon"] {
+  animation: default-sprout 640ms var(--ease-out) 160ms both;
+}
+
+@keyframes default-drift {
+  from {
+    transform: translate3d(-0.6%, 0, 0);
+  }
+  to {
+    transform: translate3d(0.8%, -1.2%, 0);
+  }
+}
+@keyframes default-check-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes default-check-ring {
+  from {
+    transform: scale(0.7);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+/* 0.01, not 0: an element at opacity 0 isn't "painted" for Largest Contentful Paint (docs/gotchas.md). */
+@keyframes default-draw {
+  from {
+    transform: scaleX(0);
+    opacity: 0.01;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+@keyframes default-leaf-sway {
+  from {
+    transform: rotate(-2.5deg) translate3d(0, 0, 0);
+  }
+  to {
+    transform: rotate(2.5deg) translate3d(-0.4rem, -0.3rem, 0);
+  }
+}
+@keyframes default-leaf-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-9deg);
+  }
+  65% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes default-sprout {
+  0% {
+    transform: scale(0.6) rotate(-14deg);
+    opacity: 0.01;
+  }
+  60% {
+    transform: scale(1.08) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
 }

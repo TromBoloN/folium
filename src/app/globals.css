@@ -140,6 +140,10 @@
   --font-display-stack: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
   --font-mono-stack: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  /* The leaf-vein line drawing as a mask image. The leaf-veins utility and the default theme's
+     background watermark both read it, so the SVG exists once. */
+  --leaf-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M8 196C70 140 128 82 196 4'/%3E%3Cpath d='M40 168C30 142 28 122 31 100M40 168C68 173 90 171 112 165M70 141C60 112 62 90 68 70M70 141C99 146 124 141 146 132M100 112C95 86 100 66 108 46M100 112C128 115 150 108 170 98M130 82C128 61 133 46 140 30M130 82C152 82 168 76 182 66M55 155C48 140 47 128 49 118M55 155C70 158 82 158 93 155M86 126C80 108 81 96 85 84M86 126C104 129 118 126 131 120M115 97C112 80 115 69 121 58M115 97C133 98 146 94 157 87'/%3E%3C/svg%3E");
+
   /* Motion */
   --dur-fast: 150ms;
   --dur-base: 250ms;
@@ -389,9 +393,7 @@
 /* Leaf-vein line pattern, drawn in the current tint. Put it on an absolutely-positioned, aria-hidden element. */
 @utility leaf-veins {
   background: var(--tint, var(--primary));
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M8 196C70 140 128 82 196 4'/%3E%3Cpath d='M40 168C30 142 28 122 31 100M40 168C68 173 90 171 112 165M70 141C60 112 62 90 68 70M70 141C99 146 124 141 146 132M100 112C95 86 100 66 108 46M100 112C128 115 150 108 170 98M130 82C128 61 133 46 140 30M130 82C152 82 168 76 182 66M55 155C48 140 47 128 49 118M55 155C70 158 82 158 93 155M86 126C80 108 81 96 85 84M86 126C104 129 118 126 131 120M115 97C112 80 115 69 121 58M115 97C133 98 146 94 157 87'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+  mask: var(--leaf-veins) center / contain no-repeat;
 }
 
 /* ---------------------------------------------------------------------------

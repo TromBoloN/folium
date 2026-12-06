@@ -29,6 +29,7 @@ Rendering and routing, app shell and navigation, the Today dashboard, theme and 
 
 **Theme and motion**
 
+- [2026-12-06: The default theme gets a living background: drifting leaves, feedback on actions, small graphics](#2026-12-06-the-default-theme-gets-a-living-background-drifting-leaves-feedback-on-actions-small-graphics)
 - [2026-12-06: Flat focal blocks, no glow, status-only pills, content-sized controls, Money 4 tabs + More](#2026-12-06-flat-focal-blocks-no-glow-status-only-pills-content-sized-controls-money-4-tabs--more)
 - [2026-11-17: Packs style shared hooks, never layout; a separate "theme effects" setting scales atmosphere](#2026-11-17-packs-style-shared-hooks-never-layout-a-separate-theme-effects-setting-scales-atmosphere)
 - [2026-11-17: Themes are packs: a manifest plus scoped CSS on `data-theme`, effects lazy-loaded](#2026-11-17-themes-are-packs-a-manifest-plus-scoped-css-on-data-theme-effects-lazy-loaded)
@@ -46,6 +47,24 @@ Rendering and routing, app shell and navigation, the Today dashboard, theme and 
 - [2026-11-16: Forms share primitives and only enhance a real form](#2026-11-16-forms-share-primitives-and-only-enhance-a-real-form)
 - [2026-11-15: Settings apply instantly; the action is called directly](#2026-11-15-settings-apply-instantly-the-action-is-called-directly)
 - [2026-11-15: Forms echo submitted values back on error](#2026-11-15-forms-echo-submitted-values-back-on-error)
+
+## 2026-12-06: The default theme gets a living background: drifting leaves, feedback on actions, small graphics
+
+**Status:** active.
+
+**Decision.** The default pack, which had only a flat page and grain, now uses the same slots as Night City, still flat (no glow, blur or gradients) and inside the rules of `docs/themes.md`:
+- **Scene.** A still watermark of leaf veins in two corners, one flat accent layer through a two-image mask (`--leaf-veins`, now one token that the `leaf-veins` utility also reads), drifting a few pixels over 80 s. It is the page's finished still frame when motion is off.
+- **Drifting leaves** (`packs/default/effects.tsx`, counts and motion in `leaves.ts`, tested): the logo's own leaf shapes, each a falling element wrapping a swaying one, faint (0.10 to 0.20 opacity), in the accent with about one in four nudged toward amber. Balanced (the default) draws 7 on desktop and 3 on a phone, Immersive 16 and 7, subtle motion 4 and 2 resting still; Minimal, motion off, reduced motion and Save-Data draw none. Where scroll-driven animations exist the canopy shifts a little with scrolling.
+- **Feedback on actions** (always on; Theme effects scales atmosphere only): buttons lift a pixel on hover and press to 0.97, the phone add button turns its plus, and the check that completes a task pops with one expanding ring while it is being saved.
+- **Graphics:** sparklines and the net-worth line unfold from the left, the leaf on hero cards sways, the logo wiggles on hover, empty states sprout in.
+- Everything moves only `transform` and `opacity`, and nothing moves under subtle motion. Loops: the watermark drift and the hero sway, plus the leaf particles.
+- New hooks for any pack: `data-slot` `check`, `sparkline`, `empty-state`, `empty-icon` (documented in `docs/themes.md`).
+
+**Why.** With the glow gone the default felt bare. Leaves are the brand ("Folium"), flat shapes keep the look clean, and putting the atmosphere behind the existing Theme effects setting lets it be turned down or off without touching the feedback.
+
+**Cost.** Settings now shows the Theme effects control for Folium too. The effects chunk loads for every default-pack user with motion on (small). Counts, speeds and opacities are tuned in `leaves.ts` and `effects.css`.
+
+---
 
 ## 2026-12-06: Flat focal blocks, no glow, status-only pills, content-sized controls, Money 4 tabs + More
 

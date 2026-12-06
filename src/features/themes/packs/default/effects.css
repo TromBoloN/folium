@@ -1,0 +1,81 @@
+/*
+ * Folium's drifting leaves. Loaded with effects.tsx only (motion on, not reduced, not "minimal").
+ * Same rules as theme.css: scoped selectors, default- keyframes, transform and opacity only,
+ * colours from tokens. Flat shapes: no glow, blur or gradients.
+ */
+
+[data-theme="default"] [data-slot="theme-effects"] {
+  overflow: hidden;
+}
+
+/* One wrapper, so the scroll parallax below moves every leaf together. */
+[data-theme="default"] .default-leaves {
+  position: absolute;
+  inset: 0;
+}
+
+[data-theme="default"] .default-leaf {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  color: var(--primary);
+  opacity: var(--o);
+  animation: default-fall var(--fall) linear var(--delay) infinite;
+}
+[data-theme="default"] .default-leaf[data-warm] {
+  color: color-mix(in oklab, var(--primary) 55%, var(--warning));
+}
+[data-theme="default"] .default-leaf-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: default-sway var(--sway) var(--ease-in-out) infinite alternate;
+}
+/* The veins are cut out of the leaf in the page's own colour. */
+[data-theme="default"] .default-leaf-veins {
+  stroke: var(--surface-0);
+}
+
+/* "Subtle" motion: nothing travels, the leaves just rest where they are. */
+[data-theme="default"] .default-leaf[data-still] {
+  top: var(--y);
+  transform: rotate(var(--spin));
+  animation: none;
+}
+[data-theme="default"] [data-still] .default-leaf-art {
+  animation: none;
+}
+
+@keyframes default-fall {
+  from {
+    transform: translate3d(0, -14svh, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift), 114svh, 0) rotate(var(--spin));
+  }
+}
+@keyframes default-sway {
+  from {
+    transform: translate3d(calc(var(--swing) * -1), 0, 0) rotate(-14deg);
+  }
+  to {
+    transform: translate3d(var(--swing), 0, 0) rotate(14deg);
+  }
+}
+
+/* Where the browser can tie an animation to scrolling, the whole canopy shifts a little as you scroll. */
+@supports (animation-timeline: scroll()) {
+  [data-theme="default"]:not([data-motion="subtle"]) .default-leaves {
+    animation: default-parallax linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes default-parallax {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -9svh, 0);
+  }
+}

@@ -6,10 +6,16 @@ type Props = { icon: LucideIcon; title: string; description: string; children?: 
 /** An empty state: a small leaf-motif icon beside a title, one line of copy and the next step. Left-aligned. */
 export function EmptyState({ icon: Icon, title, description, children }: Props) {
   return (
-    <div className="tile reveal flex flex-col gap-4 border-dashed p-5 sm:flex-row sm:items-start sm:gap-5 sm:p-6">
+    <div
+      data-slot="empty-state"
+      className="tile reveal flex flex-col gap-4 border-dashed p-5 sm:flex-row sm:items-start sm:gap-5 sm:p-6"
+    >
       <span aria-hidden className="relative flex size-14 shrink-0 items-center justify-center">
         <span className="leaf-veins absolute inset-0 opacity-25" />
-        <span className="relative flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground shadow-tile">
+        <span
+          data-slot="empty-icon"
+          className="relative flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground shadow-tile"
+        >
           <Icon className="size-5" />
         </span>
       </span>

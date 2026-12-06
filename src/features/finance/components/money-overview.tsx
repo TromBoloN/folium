@@ -33,6 +33,7 @@ function Sparkline({ points }: { points: SeriesPoint[] }) {
     return (
       <svg
         aria-hidden
+        data-slot="sparkline"
         viewBox={`0 0 ${w} ${h}`}
         preserveAspectRatio="none"
         className="h-7 w-full text-border"
@@ -51,6 +52,7 @@ function Sparkline({ points }: { points: SeriesPoint[] }) {
   return (
     <svg
       aria-hidden
+      data-slot="sparkline"
       viewBox={`0 0 ${w} ${h}`}
       preserveAspectRatio="none"
       className="money-ink h-7 w-full overflow-visible"

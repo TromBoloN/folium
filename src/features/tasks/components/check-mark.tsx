@@ -6,6 +6,7 @@ export function CheckMark({ filled, pending = false }: { filled: boolean; pendin
   return (
     <span
       aria-hidden
+      data-slot="check"
       data-pending={pending || undefined}
       className="relative flex size-6 items-center justify-center rounded-full border-2 border-(--tint) transition-transform duration-(--dur-fast) group-active/check:scale-90"
     >
