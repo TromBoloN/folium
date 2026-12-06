@@ -1,11 +1,8 @@
-import { CalendarDays } from "lucide-react";
-import Link from "next/link";
-import { EmptyState } from "@/components/empty-state";
-import { Button } from "@/components/ui/button";
 import { Tr } from "@/lib/i18n/client";
 import { formatTime } from "../logic";
 import type { Week } from "../week";
 import { DayAgenda } from "./day-agenda";
+import { EmptyTimetable } from "./empty-timetable";
 import { WeekGrid } from "./week-grid";
 
 type Props = { week: Week; timeFormat: "24h" | "12h"; hasAnySlots: boolean; todayIndex: number };
@@ -17,21 +14,7 @@ export function WeekView({ week, timeFormat, hasAnySlots, todayIndex }: Props) {
   );
   const emptyThisWeek = week.days.every((d) => d.items.length === 0);
 
-  if (!hasAnySlots && emptyThisWeek) {
-    return (
-      <EmptyState
-        icon={CalendarDays}
-        title="Your timetable is empty"
-        description="Add class times to a course and they'll show up here, week by week."
-      >
-        <Button asChild size="sm">
-          <Link href="/courses/timetable/new">
-            <Tr k="Add a class time" />
-          </Link>
-        </Button>
-      </EmptyState>
-    );
-  }
+  if (!hasAnySlots && emptyThisWeek) return <EmptyTimetable />;
   return (
     <div className="flex flex-col gap-4">
       {emptyThisWeek ? (

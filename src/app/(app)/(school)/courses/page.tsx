@@ -22,6 +22,7 @@ import { buildSchedule, changesByCourse, nextOccurrence } from "@/features/sched
 import { getMeetingLog, getScheduleInput, listAttendanceMarks, listUpcomingBreaks } from "@/features/schedule/queries";
 import { getSettings } from "@/features/settings/queries";
 import { COURSES_VIEWS, type CoursesView, type Preferences } from "@/features/settings/schema";
+import { EmptyTimetable } from "@/features/timetable/components/empty-timetable";
 import { WeekView } from "@/features/timetable/components/week-view";
 import { buildWeek, weekRange } from "@/features/timetable/week";
 import { addDays, type CivilDate, isCivilDate, minutesNowIn, todayIn } from "@/lib/dates";
@@ -110,15 +111,7 @@ async function Courses({ searchParams }: Pick<PageProps<"/courses">, "searchPara
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {switcher}
-          <div className="flex flex-wrap items-center gap-2">
-            {semesters.length > 0 ? <SemesterSwitch semesters={semesters} current={semester} /> : null}
-            <Button asChild size="sm" variant="ghost">
-              <Link href="/courses/rollover">
-                <CalendarRange aria-hidden />
-                <Tr k="Copy to new semester" />
-              </Link>
-            </Button>
-          </div>
+          {semesters.length > 0 ? <SemesterSwitch semesters={semesters} current={semester} /> : null}
         </div>
         {shown.length > 0 ? (
           <CourseList courses={shown} stats={stats} />
@@ -127,6 +120,15 @@ async function Courses({ searchParams }: Pick<PageProps<"/courses">, "searchPara
             <Tr k="No courses in {semester}." vars={{ semester }} />
           </p>
         )}
+        {/* Once a semester, so it sits below the list instead of among the controls above it. */}
+        <div>
+          <Button asChild size="sm" variant="ghost">
+            <Link href="/courses/rollover">
+              <CalendarRange aria-hidden />
+              <Tr k="Copy to new semester" />
+            </Link>
+          </Button>
+        </div>
       </div>
     );
   }
@@ -162,10 +164,14 @@ async function Courses({ searchParams }: Pick<PageProps<"/courses">, "searchPara
         weekStart={week.days[0].date}
       />
       {view === "day" ? (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-8">
-          <ByDayView week={week} />
-          <WeekRail week={week} breaks={await listUpcomingBreaks(today)} />
-        </div>
+        !hasAnySlots && week.days.every((d) => d.items.length === 0) ? (
+          <EmptyTimetable />
+        ) : (
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start xl:gap-8">
+            <ByDayView week={week} />
+            <WeekRail week={week} breaks={await listUpcomingBreaks(today)} />
+          </div>
+        )
       ) : (
         <WeekView week={week} timeFormat={preferences.timeFormat} hasAnySlots={hasAnySlots} todayIndex={openIndex} />
       )}

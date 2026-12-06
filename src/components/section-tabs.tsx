@@ -25,9 +25,10 @@ const currentValue = (pathname: string, tab: SectionTab) =>
  * work. The active tab (nested routes included, see `matchPrefix`) gets
  * aria-current: "page" on the tab's own URL, "true" below it. On a phone it
  * scrolls sideways and keeps the active tab in view.
- * - `more`: less frequent pages behind a menu at the end of the bar. It sits outside
- *   the scrolling list because a panel inside a scroller would be clipped. While one
- *   of its pages is open, its trigger shows that page's name.
+ * - `more`: less frequent pages. On a phone they sit behind a menu at the end of the bar
+ *   (outside the scrolling list, because a panel inside a scroller would be clipped; while one
+ *   of its pages is open, the trigger shows that page's name). From `md` up there is room, so
+ *   they are ordinary tabs and the menu isn't drawn.
  * - `extra`: appended as a last tab (Money's "Setup" marker).
  */
 export function SectionTabs({
@@ -50,30 +51,29 @@ export function SectionTabs({
   useEffect(() => {
     if (pathname) active.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [pathname]);
+  const tab = (t: SectionTab, current: boolean, className?: string) => (
+    <li key={t.href} className={className}>
+      <Link
+        ref={current ? active : undefined}
+        href={t.href}
+        aria-current={current ? currentValue(pathname, t) : undefined}
+        className={cn(tabClass, tabTone(current))}
+      >
+        {tr(t.label)}
+      </Link>
+    </li>
+  );
   return (
     <nav aria-label={tl(label)} data-slot="section-tabs" className="-mx-4 flex px-4 md:mx-0 md:px-0">
       <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
         <ul className="flex min-w-max items-center gap-1 border-border-soft border-b">
-          {items.map((t) => {
-            const current = activeHref === t.href;
-            return (
-              <li key={t.href}>
-                <Link
-                  ref={current ? active : undefined}
-                  href={t.href}
-                  aria-current={current ? currentValue(pathname, t) : undefined}
-                  className={cn(tabClass, tabTone(current))}
-                >
-                  {tr(t.label)}
-                </Link>
-              </li>
-            );
-          })}
+          {items.map((t) => tab(t, activeHref === t.href))}
+          {more?.items.map((t) => tab(t, moreHref === t.href, "hidden md:block"))}
           {extra ? <li>{extra}</li> : null}
         </ul>
       </div>
       {more ? (
-        <div className="flex shrink-0 items-end border-border-soft border-b pl-1">
+        <div className="flex shrink-0 items-end border-border-soft border-b pl-1 md:hidden">
           <DisclosureMenu
             current={Boolean(moreCurrent)}
             summaryClassName={cn(tabClass, tabTone(Boolean(moreCurrent)))}

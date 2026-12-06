@@ -60,7 +60,7 @@ export function ChangeQuick({
     });
 
   const chip = cn(
-    "inline-flex min-h-(--hit) shrink-0 items-center gap-1 rounded-lg border border-border bg-surface-1 py-1 font-medium text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground disabled:opacity-60",
+    "inline-flex min-h-(--hit) min-w-(--hit) shrink-0 items-center justify-center gap-1 rounded-lg border border-border bg-surface-1 py-1 font-medium text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground disabled:opacity-60",
     size === "md" ? "gap-1.5 px-3.5 text-sm [&_svg]:size-4" : "px-2.5 text-xs [&_svg]:size-3.5",
   );
   const text = (label: string) => <span className={compact ? "sr-only sm:not-sr-only" : undefined}>{label}</span>;

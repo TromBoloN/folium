@@ -5,6 +5,7 @@ import { formatDate, isoWeekday } from "@/lib/dates";
 import { plural, type T } from "@/lib/i18n/core";
 import { getI18n } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
+import { focalRowId } from "../focal";
 import { BreakBanner } from "./break-banner";
 import { OccurrenceRow } from "./occurrence-row";
 
@@ -20,10 +21,8 @@ function countLabel(t: T, classes: number, cancelled: number) {
  */
 export async function ByDayView({ week }: { week: Week }) {
   const { t, intl } = await getI18n();
-  // The first class still to come that is actually held: its time is the one solid block.
-  const nextId = week.days
-    .flatMap((d) => d.items)
-    .find((i) => !i.past && i.status !== "cancelled" && i.status !== "postponed")?.id;
+  // The next class (this week only): its time is the one solid block.
+  const nextId = focalRowId(week);
   return (
     <ol className="flex flex-col gap-2">
       {week.days.map((d) => {
@@ -82,7 +81,7 @@ export async function ByDayView({ week }: { week: Week }) {
       <li className="pt-2">
         <Link
           href={`/courses/timetable/new?weekday=${isoWeekday(week.days[0].date)}&week=${week.days[0].date}`}
-          className="inline-flex items-center gap-1.5 rounded-md py-1 text-muted-foreground text-sm hover:text-foreground"
+          className="inline-flex min-h-(--hit) items-center gap-1.5 rounded-md text-muted-foreground text-sm hover:text-foreground"
         >
           <CalendarPlus aria-hidden className="size-4" />
           {t("Add a weekly class time")}

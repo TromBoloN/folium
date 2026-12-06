@@ -80,28 +80,30 @@ async function Recurring() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="still-to-pay-h" className="flex flex-col gap-1">
-        <h2 id="still-to-pay-h" className="text-muted-foreground text-sm">
-          {t("Still to pay this month")}
-        </h2>
-        <p className="amount font-display font-medium text-figure">{formatIdr(remainingThisMonth)}</p>
-        <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-          <span className="text-muted-foreground">{t("Next 30 days")}</span>
-          <span className="amount font-medium">{formatIdr(next30)}</span>
-        </p>
-        <details className="group mt-1">
-          <summary className="flex min-h-(--hit) w-fit cursor-pointer list-none items-center gap-1.5 rounded-md text-muted-foreground text-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30">
-            {t("Monthly totals")}
-            <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
-          </summary>
-          <dl className="grid grid-cols-[auto_auto] justify-start gap-x-6 gap-y-1 text-sm">
-            <dt className="text-muted-foreground">{t("Fixed per month")}</dt>
-            <dd className="amount font-medium">{formatIdr(fixedMonthly)}</dd>
-            <dt className="text-muted-foreground">{t("Paid this month")}</dt>
-            <dd className="amount font-medium">{formatIdr(paidThisMonth)}</dd>
-          </dl>
-        </details>
-      </section>
+      {rules.length > 0 ? (
+        <section aria-labelledby="still-to-pay-h" className="flex flex-col gap-1">
+          <h2 id="still-to-pay-h" className="text-muted-foreground text-sm">
+            {t("Still to pay this month")}
+          </h2>
+          <p className="amount font-display font-medium text-figure">{formatIdr(remainingThisMonth)}</p>
+          <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+            <span className="text-muted-foreground">{t("Next 30 days")}</span>
+            <span className="amount font-medium">{formatIdr(next30)}</span>
+          </p>
+          <details className="group mt-1">
+            <summary className="flex min-h-(--hit) w-fit cursor-pointer list-none items-center gap-1.5 rounded-md text-muted-foreground text-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30">
+              {t("Monthly totals")}
+              <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
+            </summary>
+            <dl className="grid grid-cols-[auto_auto] justify-start gap-x-6 gap-y-1 text-sm">
+              <dt className="text-muted-foreground">{t("Fixed per month")}</dt>
+              <dd className="amount font-medium">{formatIdr(fixedMonthly)}</dd>
+              <dt className="text-muted-foreground">{t("Paid this month")}</dt>
+              <dd className="amount font-medium">{formatIdr(paidThisMonth)}</dd>
+            </dl>
+          </details>
+        </section>
+      ) : null}
 
       <section aria-labelledby="templates-h" className="flex flex-col gap-2">
         <h2 id="templates-h" className="px-1 font-medium text-sm">

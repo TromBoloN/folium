@@ -53,7 +53,7 @@ export function SyncBalancesForm({ accounts }: { accounts: SyncAccountItem[] }) 
       message:
         count === 0
           ? t("Balances marked up to date")
-          : t(plural(count, "Synced 1 account", "Synced {n} accounts"), { n: count }),
+          : t(plural(count, "Updated 1 account", "Updated {n} accounts"), { n: count }),
       duration: 8000,
       action:
         ids.length > 0
@@ -186,7 +186,7 @@ export function SyncBalancesForm({ accounts }: { accounts: SyncAccountItem[] }) 
           {pending
             ? t("Saving…")
             : changedCount > 0
-              ? t(plural(changedCount, "Sync 1 account", "Sync {n} accounts"), { n: changedCount })
+              ? t(plural(changedCount, "Update 1 account", "Update {n} accounts"), { n: changedCount })
               : t("Looks right")}
         </Button>
         <CancelButton href="/money" />

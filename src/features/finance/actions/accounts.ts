@@ -191,7 +191,7 @@ export async function syncBalances(_prev: FormState, formData: FormData): Promis
     if (error) {
       if (error.code === "P0002") return { ok: false, error: "One of those accounts no longer exists.", values };
       console.error("[finance] sync balances", error.code, error.message);
-      return { ok: false, error: "Couldn't sync balances. Please try again.", values };
+      return { ok: false, error: "Couldn't update the balances. Please try again.", values };
     }
     insertedIds = (data ?? []).filter((id): id is string => typeof id === "string");
   }

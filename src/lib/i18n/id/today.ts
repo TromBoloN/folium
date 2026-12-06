@@ -127,7 +127,6 @@ export const today = {
   "Busiest ahead:": "Paling sibuk:",
   // Money widget
   "Safe to spend": "Aman dibelanjakan",
-  " a day · {days}d": " per hari · {days} hr",
   "Over by {amount}": "Lebih {amount}",
   Bill: "Tagihan",
   "No bills due this week.": "Tidak ada tagihan minggu ini.",
@@ -147,7 +146,6 @@ export const today = {
   "Skipped {n} bills": "{n} tagihan dilewati",
   Skip: "Lewati",
   "Balances may be off": "Saldo mungkin belum cocok",
-  Sync: "Sesuaikan",
   "Looks right": "Sudah cocok",
   "Balances marked up to date": "Saldo ditandai sudah sesuai",
   "1 class to confirm": "1 kelas perlu dikonfirmasi",

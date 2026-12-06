@@ -174,7 +174,7 @@ export async function rememberCoursesView(view: CoursesView): Promise<void> {
 }
 
 /**
- * Mark balances as checked today ("Looks right" on Welcome back, or after Sync).
+ * Mark balances as checked today ("Looks right" on Welcome back, or after updating balances).
  * Stored in preferences.catchUp.balancesCheckedOn so it stays synced across devices.
  */
 export async function markBalancesChecked(): Promise<FormState> {

@@ -9,6 +9,7 @@ import { loadBudgetProgress } from "@/features/finance/queries/budget-progress";
 import { ensureRecurringGenerated, listBills } from "@/features/finance/queries/planning";
 import { loadSafeToSpend } from "@/features/finance/queries/safe-to-spend";
 import { moneyToday } from "@/features/finance/queries/today";
+import { plural } from "@/lib/i18n/core";
 import { getI18n } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +42,8 @@ export async function MoneyWidget() {
           <span className="font-display font-medium text-2xl tabular-nums">
             {formatIdr(safe.perDay)}
             <span className="font-normal font-sans text-muted-foreground text-sm">
-              {t(" a day · {days}d", { days: safe.days })}
+              {" "}
+              {t(plural(safe.days, "a day for {days} day", "a day for {days} days"), { days: safe.days })}
             </span>
           </span>
         ) : (

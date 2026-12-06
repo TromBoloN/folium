@@ -43,6 +43,11 @@ test("/money has no axe violations (WCAG 2.2 A/AA)", async ({ page }) => {
 
 test("a recurring bill can be added and marked paid, and every Money tab opens", async ({ page }) => {
   await signUp(page);
+  // Nothing recurring yet: no row of zeros, just the way in.
+  await page.goto("/money/recurring");
+  await waitForContent(page);
+  await expect(page.getByRole("heading", { name: "Nothing recurring yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Still to pay this month" })).toHaveCount(0);
   await page.goto("/money/recurring/new?template=kos");
   await waitForContent(page);
   await page.getByLabel("Amount", { exact: true }).fill("900k");
@@ -52,6 +57,7 @@ test("a recurring bill can be added and marked paid, and every Money tab opens",
 
   await expect(page).toHaveURL(/\/money\/recurring$/);
   await waitForContent(page);
+  await expect(page.getByRole("heading", { name: "Still to pay this month" })).toBeVisible();
   await page
     .getByRole("button", { name: /Mark paid\s*:\s*Kos/ })
     .first()
@@ -142,4 +148,20 @@ test("Reset to Rp 0 zeroes the balances, Undo brings them back, and the history 
   await page.goto("/money/transactions");
   await waitForContent(page);
   await expect(page.getByRole("link", { name: /GoFood/ }).first()).toBeVisible();
+});
+
+test("wide screens show every Money tab; phones keep Goals, Debts and Reports behind More", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/money");
+  await waitForContent(page);
+  const tabs = page.getByRole("navigation", { name: "Money" });
+  const more = tabs.locator("summary");
+  const reports = tabs.getByRole("link", { name: "Reports" });
+  if (test.info().project.name === "desktop") {
+    await expect(reports).toBeVisible();
+    await expect(more).toBeHidden();
+  } else {
+    await expect(reports).toBeHidden();
+    await expect(more).toBeVisible();
+  }
 });

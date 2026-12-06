@@ -186,7 +186,7 @@ export function WelcomeBackCard({ summary }: { summary: CatchUpSummary }) {
             </span>
             <span className="flex flex-wrap items-center gap-1.5">
               <Link href="/money/sync" className={primaryChip}>
-                {t("Sync")}
+                {t("Update balances")}
               </Link>
               <form
                 action={markBalancesCheckedForm}

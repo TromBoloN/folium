@@ -59,7 +59,7 @@ export function AttendanceQuick({
   };
   return (
     // May shrink (its buttons wrap): a shrink-0 row of long labels ("Dijadwal ulang") widened the whole page on phones.
-    <fieldset className="flex min-w-0 flex-wrap justify-end gap-1">
+    <fieldset className="flex min-w-0 flex-wrap justify-end gap-2">
       <legend className="sr-only">{t("Attendance: {label}", { label })}</legend>
       {(
         [
@@ -77,7 +77,7 @@ export function AttendanceQuick({
             disabled={pending}
             onClick={() => set(value)}
             className={cn(
-              "inline-flex min-h-(--hit) items-center gap-1 rounded-lg border px-2.5 py-1 font-medium text-xs transition-colors disabled:opacity-60",
+              "inline-flex min-h-(--hit) min-w-(--hit) items-center justify-center gap-1 rounded-lg border px-2.5 py-1 font-medium text-xs transition-colors disabled:opacity-60",
               on
                 ? value === "attended"
                   ? "border-primary bg-primary text-primary-foreground"

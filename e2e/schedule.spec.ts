@@ -111,6 +111,8 @@ test("the Courses views fit a 320px screen with larger text, and a long course n
   for (const path of [
     "/courses?view=cards",
     `/courses?view=day&week=${tomorrow}`,
+    // Last week: its classes are over, so each row carries Attended / Skipped / Rescheduled / Cancelled.
+    `/courses?view=day&week=${localDate(-7)}`,
     `/courses?view=week&week=${tomorrow}`,
   ]) {
     await page.goto(path);
@@ -118,4 +120,59 @@ test("the Courses views fit a 320px screen with larger text, and a long course n
     await waitForContent(page);
     await expectNoLayoutBreaks(page);
   }
+});
+
+test("a class that's over has big, well-spaced buttons, and only this week has a next class", async ({ page }) => {
+  await setUp(page);
+  await page.goto(`/courses?view=day&week=${localDate(-7)}`);
+  await narrowScreen(page);
+  await waitForContent(page);
+  const buttons = page
+    .getByRole("group", { name: /^Attendance:/ })
+    .first()
+    .getByRole("button");
+  await expect(buttons.first()).toBeVisible();
+  const boxes = await Promise.all((await buttons.all()).map((button) => button.boundingBox()));
+  expect(boxes.length).toBeGreaterThanOrEqual(2);
+  for (const [i, box] of boxes.entries()) {
+    expect(box, `button ${i} is on screen`).not.toBeNull();
+    expect(box?.width, `button ${i} is wide enough to tap`).toBeGreaterThanOrEqual(36);
+    expect(box?.height, `button ${i} is tall enough to tap`).toBeGreaterThanOrEqual(36);
+    const next = boxes[i + 1];
+    if (box && next) {
+      const sameRow = Math.abs(box.y - next.y) < 2;
+      const gap = sameRow ? next.x - (box.x + box.width) : next.y - (box.y + box.height);
+      expect(gap, `buttons ${i} and ${i + 1} are apart`).toBeGreaterThanOrEqual(7.5);
+    }
+  }
+
+  // A future week has classes but no "next" one: its first class isn't picked out.
+  await page.goto(`/courses?view=day&week=${localDate(14)}`);
+  await waitForContent(page);
+  await expect(row(page, "scheduled").first()).toBeVisible();
+  await expect(page.locator("main .tile-solid")).toHaveCount(0);
+});
+
+test("a course with no class times gets the empty-timetable prompt in By day, and Copy to new semester sits below the cards", async ({
+  page,
+}) => {
+  await signUp(page);
+  await page.goto("/courses/new");
+  await page.getByLabel("Name").fill("Physics I");
+  await page.getByRole("button", { name: "Add course" }).click();
+  await expect(page).toHaveURL(/\/courses\/[0-9a-f-]{36}$/);
+
+  await page.goto("/courses?view=day");
+  await waitForContent(page);
+  await expect(page.getByRole("heading", { name: "Your timetable is empty" })).toBeVisible();
+
+  await page.goto("/courses?view=cards");
+  await waitForContent(page);
+  await expect(page.locator('[data-slot="course-card"]')).toHaveCount(1);
+  const copyIsAfterCards = await page.evaluate(() => {
+    const card = document.querySelector('[data-slot="course-card"]');
+    const copy = [...document.querySelectorAll("a")].find((a) => a.textContent?.includes("Copy to new semester"));
+    return Boolean(card && copy && card.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(copyIsAfterCards).toBe(true);
 });

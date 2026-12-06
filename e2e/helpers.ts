@@ -45,9 +45,14 @@ export function localDate(offsetDays: number, timeZone = "Asia/Makassar") {
   );
 }
 
-/** Waits until no loading skeletons remain (every Suspense boundary has streamed in). */
+/**
+ * Waits until no loading skeletons remain (every Suspense boundary has streamed in). A skeleton is a
+ * status that either is labelled "Loading…" or holds pulsing blocks (the app's nav curtain looks for the same).
+ */
 export async function waitForContent(page: Page) {
-  await expect(page.locator('[role="status"][aria-label^="Loading"]')).toHaveCount(0, { timeout: 15_000 });
+  await expect(
+    page.locator('main [role="status"][aria-label^="Loading"], main [role="status"]:has(.animate-pulse)'),
+  ).toHaveCount(0, { timeout: 15_000 });
 }
 
 /**
@@ -81,11 +86,20 @@ export async function expectNoLayoutBreaks(page: Page, label = page.url()) {
         (node) => getComputedStyle(node).textOverflow === "ellipsis",
       );
       if (truncates) continue;
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const text = range.getBoundingClientRect();
-      if (text.width === 0) continue;
-      const over = Math.max(text.right - box.right, box.left - text.left);
+      // The visible text only: a screen-reader-only copy (.sr-only) is clipped to 1px and may be wider than its button.
+      let left = Number.POSITIVE_INFINITY;
+      let right = Number.NEGATIVE_INFINITY;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.nodeValue?.trim() || node.parentElement?.closest(".sr-only")) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const rect = range.getBoundingClientRect();
+        if (rect.width === 0) continue;
+        left = Math.min(left, rect.left);
+        right = Math.max(right, rect.right);
+      }
+      const over = Math.max(right - box.right, box.left - left);
       if (over > 1) {
         found.push(
           `${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 40)}" sticks out by ${Math.round(over)}px`,
