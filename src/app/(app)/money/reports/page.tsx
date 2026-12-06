@@ -5,22 +5,24 @@ import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { SectionErrorBoundary } from "@/components/section-error-boundary";
 import { requireUser } from "@/features/auth/queries";
+import { BalanceSheet } from "@/features/finance/components/balance-sheet";
 import { MonthNav } from "@/features/finance/components/money-overview";
 import { PanelSkeleton } from "@/features/finance/components/money-skeletons";
 import { compareMonths, resolveMonth, shiftMonth } from "@/features/finance/lib/compare-months";
 import { formatIdr } from "@/features/finance/lib/format-idr";
 import { addDays } from "@/features/finance/lib/local-date";
+import { netWorthSeries } from "@/features/finance/lib/month-sheet";
 import {
   categoryTrends,
   insights,
   monthlyInOut,
-  netWorthByMonth,
   type ReportRow,
   savingsRate,
   topPayees,
 } from "@/features/finance/lib/reports";
 import { OTHER, rollupByCategory, type Slice, UNCATEGORISED } from "@/features/finance/lib/rollup-by-category";
 import { ensureFinanceDefaults, listAccounts, listCategories, listPostedSince } from "@/features/finance/queries";
+import { listMonthSheet } from "@/features/finance/queries/month-sheet";
 import { ensureRecurringGenerated, listBills } from "@/features/finance/queries/planning";
 import { moneyToday } from "@/features/finance/queries/today";
 import { monthBounds } from "@/features/finance/schemas/money-math";
@@ -73,11 +75,12 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
   const months = Array.from({ length: 12 }, (_, i) => shiftMonth(selected, i - 11));
   const firstEnd = monthBounds(months[0]).from;
 
-  const [rows, accounts, categories, bills] = await Promise.all([
+  const [rows, accounts, categories, bills, sheet] = await Promise.all([
     listPostedSince(addDays(firstEnd, -1)),
     listAccounts(),
     listCategories(),
     listBills(),
+    listMonthSheet(`${months[0]}-01`, `${selected}-01`),
   ]);
   const report: ReportRow[] = rows;
   const inOut = monthlyInOut(report, months);
@@ -92,10 +95,10 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
     );
   }
   const total = accounts.reduce((s, a) => s + a.balance, 0n);
-  const worth = netWorthByMonth(
-    total,
-    report,
-    months.map((m) => monthBounds(m).to),
+  // From the balance sheets, so a month nothing was tracked in is a gap, not a back-calculated guess.
+  const worth = netWorthSeries(
+    sheet,
+    months.map((m) => `${m}-01`),
   );
   const trends = categoryTrends(report, categories, selected, previous);
   const trendById = new Map(trends.map((tr) => [tr.categoryId, tr]));
@@ -134,27 +137,47 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
   const notes = insights({ trends, previousLabel: prevLabel, renewingThisWeek: renewing, t });
   let maxBar = 1n;
   for (const x of inOut) for (const v of [x.income, x.expense]) if (v > maxBar) maxBar = v;
-  const worthValues = worth.map((w) => Number(w.total));
-  const wMin = Math.min(...worthValues, 0);
-  const wMax = Math.max(...worthValues, 0);
+  const worthValues = worth.map((w) => (w.total === null ? null : Number(w.total)));
+  const worthKnown = worthValues.filter((v): v is number => v !== null);
+  const wMin = Math.min(...worthKnown, 0);
+  const wMax = Math.max(...worthKnown, 0);
   const wSpan = wMax - wMin || 1;
+  // Pen down at the first known month, lifted over every month with no record.
+  let pen = false;
+  const worthPath = worthValues
+    .map((v, i) => {
+      if (v === null) {
+        pen = false;
+        return null;
+      }
+      const command = pen ? "L" : "M";
+      pen = true;
+      return `${command}${((i / (worthValues.length - 1)) * 100).toFixed(1)} ${((1 - (v - wMin) / wSpan) * 40).toFixed(1)}`;
+    })
+    .filter((part): part is string => part !== null)
+    .join(" ");
+  const firstWorth = worth.find((w) => w.total !== null);
   const monthName = (m: string) => formatDate(`${m}-01`, { month: "short" }, intl);
 
   return (
     <div className="flex flex-col gap-6">
+      <BalanceSheet
+        rows={sheet.filter((r) => r.month === `${selected}-01`)}
+        accounts={accounts}
+        label={selectedLabel}
+        nav={<MonthNav prevHref={prevHref} nextHref={nextHref} label={selectedLabel} />}
+      />
+
       {/* Merged: selected month In/Out/Net + comparison + 12-month history in one section */}
       <section aria-labelledby="inout-h" className="tile flex flex-col gap-4 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 id="inout-h" className="font-medium">
-              {t("In and out, last 12 months")}
-            </h2>
-            <p className="text-muted-foreground text-xs">
-              {selectedLabel} ·{" "}
-              {rate === null ? t("No income this month") : t("Kept {n}% of this month's income", { n: rate })}
-            </p>
-          </div>
-          <MonthNav prevHref={prevHref} nextHref={nextHref} label={selectedLabel} />
+        <div>
+          <h2 id="inout-h" className="font-medium">
+            {t("In and out, last 12 months")}
+          </h2>
+          <p className="text-muted-foreground text-xs">
+            {selectedLabel} ·{" "}
+            {rate === null ? t("No income this month") : t("Kept {n}% of this month's income", { n: rate })}
+          </p>
         </div>
 
         <dl
@@ -300,32 +323,32 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
             {t("Net worth")}
           </h2>
           <p className="amount font-display font-medium text-2xl">{formatIdr(total)}</p>
-          <svg
-            aria-hidden
-            viewBox="0 0 100 40"
-            preserveAspectRatio="none"
-            className="h-24 w-full overflow-visible"
-            focusable="false"
-          >
-            <path
-              d={worthValues
-                .map(
-                  (v, i) =>
-                    `${i ? "L" : "M"}${((i / (worthValues.length - 1)) * 100).toFixed(1)} ${((1 - (v - wMin) / wSpan) * 40).toFixed(1)}`,
-                )
-                .join(" ")}
-              fill="none"
-              stroke="var(--primary)"
-              strokeWidth="1.75"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          <p className="text-muted-foreground text-sm">
-            {t("{amount} at the end of {month}; all accounts together (money lent out not included).", {
-              amount: formatIdr(worth[0].total),
-              month: formatDate(`${months[0]}-01`, { month: "long", year: "numeric" }, intl),
-            })}
-          </p>
+          {worthKnown.length > 1 ? (
+            <svg
+              aria-hidden
+              viewBox="0 0 100 40"
+              preserveAspectRatio="none"
+              className="h-24 w-full overflow-visible"
+              focusable="false"
+            >
+              <path
+                d={worthPath}
+                fill="none"
+                stroke="var(--primary)"
+                strokeWidth="1.75"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          ) : null}
+          {firstWorth?.total != null ? (
+            <p className="text-muted-foreground text-sm">
+              {t("{amount} at the end of {month}; all accounts together (money lent out not included).", {
+                amount: formatIdr(firstWorth.total),
+                month: formatDate(firstWorth.month, { month: "long", year: "numeric" }, intl),
+              })}{" "}
+              {worthKnown.length < worth.length ? t("Months with no record are left out of the line.") : null}
+            </p>
+          ) : null}
         </section>
       </div>
 

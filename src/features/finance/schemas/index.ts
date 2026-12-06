@@ -240,3 +240,21 @@ export const realBalanceSchema = z.object({
   accountId: z.uuid(),
   real: signedAmount,
 });
+
+/**
+ * What `set_month_balances` returns: each month opening it wrote, with the one it replaced
+ * (as text, or null when there was none) so Undo can put it back.
+ */
+export const balanceChangesSchema = z
+  .array(
+    z.object({
+      account_id: z.uuid(),
+      month_start: z.iso.date(),
+      previous: z
+        .string()
+        .regex(/^-?\d+$/)
+        .nullable(),
+    }),
+  )
+  .max(200);
+export type BalanceChange = z.infer<typeof balanceChangesSchema>[number];

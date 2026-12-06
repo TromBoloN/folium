@@ -1,6 +1,5 @@
 "use client";
 
-import { StickyNote } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { FormFooter } from "@/components/form/form-footer";
@@ -11,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n/client";
 import { plural } from "@/lib/i18n/core";
 import { cn } from "@/lib/utils";
-import { syncBalances, undoSyncedBalances } from "../actions/accounts";
+import { syncBalances, undoBalanceChange } from "../actions/accounts";
+import { parseBalanceChanges } from "../lib/balance-changes";
 import { formatIdr } from "../lib/format-idr";
 import { type AccountType, signedAmount } from "../schemas";
 import { accountGlyph, IconBadge } from "./money-icon";
@@ -26,11 +26,21 @@ export type SyncAccountItem = {
 };
 
 /**
- * One-screen balance sync: enter real balances for any accounts that drifted
+ * One-screen balance update: enter real balances for any accounts that drifted
  * (leave the rest blank). Submits real balances — never diffs — so double-taps
- * are harmless. Always records silent adjustments (never skews Reports/Budgets).
+ * are harmless. It sets where this month starts from; the difference from what was
+ * tracked shows on the balance sheet as "not tracked" and never skews Reports/Budgets.
  */
-export function SyncBalancesForm({ accounts }: { accounts: SyncAccountItem[] }) {
+export function SyncBalancesForm({
+  accounts,
+  monthLabel,
+  lastLogged,
+}: {
+  accounts: SyncAccountItem[];
+  monthLabel: string;
+  /** "12 March" when the last transaction is days old, else null. */
+  lastLogged: string | null;
+}) {
   const { t, tl } = useI18n();
   const [state, action, pending] = useActionState(syncBalances, null);
   const [inputs, setInputs] = useState<Record<string, string>>({});
@@ -46,9 +56,8 @@ export function SyncBalancesForm({ accounts }: { accounts: SyncAccountItem[] }) 
     if (!state || handled.current === state) return;
     handled.current = state;
     if (!state.ok) return;
-    const rawIds = state.result?.ids ?? "";
-    const ids = rawIds ? rawIds.split(",").filter(Boolean) : [];
-    const count = ids.length;
+    const changes = state.result ? parseBalanceChanges(state.result.changes) : [];
+    const count = changes.length;
     toast({
       message:
         count === 0
@@ -56,11 +65,11 @@ export function SyncBalancesForm({ accounts }: { accounts: SyncAccountItem[] }) 
           : t(plural(count, "Updated 1 account", "Updated {n} accounts"), { n: count }),
       duration: 8000,
       action:
-        ids.length > 0
+        count > 0
           ? {
               label: t("Undo"),
               onClick: async () => {
-                const undone = await undoSyncedBalances(ids);
+                const undone = await undoBalanceChange(changes);
                 if (!undone.ok) toast({ message: tl(undone.error), tone: "error" });
                 else router.refresh();
               },
@@ -92,14 +101,15 @@ export function SyncBalancesForm({ accounts }: { accounts: SyncAccountItem[] }) 
     <form action={action} className="flex flex-col gap-5" noValidate>
       {sheet ? <input type="hidden" name="_sheet" value="1" /> : null}
       <p className="text-muted-foreground text-sm">
-        {t("Type the balance your bank or wallet app shows. Leave unchanged accounts blank.")}
+        {t("Type the balance your bank or wallet app shows. Leave unchanged accounts blank.")}{" "}
+        {t("This sets where {month} starts from. Earlier months stay as they were.", { month: monthLabel })}
+        {lastLogged ? <> {t("You last logged a transaction on {date}.", { date: lastLogged })}</> : null}
       </p>
 
       <ul className="flex flex-col divide-y divide-border-soft rounded-tile border border-border-soft bg-surface-1">
         {accounts.map((a) => {
           const bal = BigInt(a.balance);
           const fieldName = `real:${a.id}`;
-          const noteName = `note:${a.id}`;
           const err = errors[fieldName];
           const preview = diffs.get(a.id);
           return (
@@ -143,36 +153,10 @@ export function SyncBalancesForm({ accounts }: { accounts: SyncAccountItem[] }) 
                   ) : preview.diff === 0n ? (
                     <span className="text-muted-foreground">{t("Already matches")}</span>
                   ) : (
-                    <>
-                      <span
-                        className={cn(
-                          "font-medium tabular-nums",
-                          preview.diff > 0n ? "text-money-in" : "text-money-out",
-                        )}
-                      >
-                        {preview.diff > 0n ? `+${formatIdr(preview.diff)}` : formatIdr(preview.diff)}
-                        <span className="ml-1.5 font-normal text-muted-foreground">· {t("Silent adjustment")}</span>
-                      </span>
-                      <details className="w-full sm:w-auto">
-                        <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-muted-foreground hover:text-foreground">
-                          <StickyNote aria-hidden className="size-3.5" />
-                          {t("Add note")}
-                        </summary>
-                        <div className="mt-1.5">
-                          <label htmlFor={`note-${a.id}`} className="sr-only">
-                            {t("Note")}
-                          </label>
-                          <Input
-                            id={`note-${a.id}`}
-                            name={noteName}
-                            defaultValue={submitted?.[noteName] ?? ""}
-                            maxLength={200}
-                            placeholder={t("Optional note")}
-                            className="min-h-(--hit) text-sm"
-                          />
-                        </div>
-                      </details>
-                    </>
+                    <span className={cn("amount font-medium", preview.diff > 0n ? "text-money-in" : "text-money-out")}>
+                      {preview.diff > 0n ? `+${formatIdr(preview.diff)}` : formatIdr(preview.diff)}
+                      <span className="ml-1.5 font-normal text-muted-foreground">· {t("Not tracked")}</span>
+                    </span>
                   )}
                 </div>
               ) : null}

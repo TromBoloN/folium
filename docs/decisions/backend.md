@@ -6,6 +6,7 @@ Finance, data, domain rules, settings storage, server actions, auth and security
 
 **Finance**
 
+- [2026-12-06: Balances are anchored on month openings; setting a balance writes the opening](#2026-12-06-balances-are-anchored-on-month-openings-setting-a-balance-writes-the-opening)
 - [2026-12-06: Reset to Rp 0 adds silent adjustments and never deletes history](#2026-12-06-reset-to-rp-0-adds-silent-adjustments-and-never-deletes-history)
 - [2026-11-16: Bills never create tasks; tasks are for class assignments](#2026-11-16-bills-never-create-tasks-tasks-are-for-class-assignments)
 - [2026-11-16: Debts are transaction kinds, not a separate ledger](#2026-11-16-debts-are-transaction-kinds-not-a-separate-ledger)
@@ -82,9 +83,21 @@ Finance, data, domain rules, settings storage, server actions, auth and security
 - [2026-11-15: Allow 127.0.0.1 as a dev origin](#2026-11-15-allow-127001-as-a-dev-origin)
 - [2026-11-15: Biome replaces ESLint, Markdown excluded](#2026-11-15-biome-replaces-eslint-markdown-excluded)
 
+## 2026-12-06: Balances are anchored on month openings; setting a balance writes the opening
+
+**Status:** active. Supersedes "Match my real balance rewrites the opening balance" and the way "Reset to Rp 0" and Update balances recorded their changes.
+
+**Decision.** A balance is the account's latest *month opening* (`account_month_openings`: a balance the user set for the first of a month) plus the posted rows dated from that month on. An account with no opening still counts from `accounts.opening_balance` over every row, as before. `account_balances` implements it, with one SQL copy of the per-row effect (`transaction_effect`; `effectOn` in `lib/balance-series.ts` stays its documented twin). Setting a real balance (Update balances, the inline set-balance, Reset to Rp 0, "Set balance" on an account page) goes through `set_month_balances`: it writes the opening for the month of today (real balance minus what the rows from that month on add), skips accounts already there, and returns the opening it replaced so `undo_month_balances` can put it back. Nothing is added to the transaction list. The migration pinned every account at the month it ran, so no balance changed and old history can't move it from then on. `account_month_sheet` returns each account's month: opening, in, out, debts, transfers, adjustments, **not tracked** (the opening set for the month minus last month's closing carried forward) and closing. Reports shows it and builds Net worth from it; a month with no row and no opening is "no record" and the line breaks, instead of a back-calculated guess. Old adjustment rows stay as history and the kind remains for manual entries. Debts, goals, budgets, recurring rules and safe to spend are unchanged.
+
+**Why.** A balance was one chain over all time, so a gap in using the app, a backfill, an import or an edit to old history moved today's balance, and fixing it meant a fake adjustment dated today (a cliff in History and Net worth) or rewriting the single opening (which shifted every past number). Anchoring on months accepts that not everything can be tracked: the gap is booked in the month a real balance is set, labelled "not tracked", and older months can't move today.
+
+**Cost.** After a balance is set, a forgotten expense added later for an earlier month won't lower today's balance (reality was already pinned); it changes that month's sheet instead. Setting twice in one month overwrites that month's opening (Undo restores it). The account's Opening balance field is only for new accounts. Net worth shows gaps. `sync_account_balances`, `adjust_account_balance` and `match_account_balance` are gone.
+
+---
+
 ## 2026-12-06: Reset to Rp 0 adds silent adjustments and never deletes history
 
-**Status:** active.
+**Status:** superseded the same day by "Balances are anchored on month openings": a reset now sets this month's opening instead of adding adjustment rows; it still deletes nothing, skips archived accounts and accounts already at 0, and offers Undo.
 
 **Decision.** "Reset to Rp 0" (under the account cards on `/money`) calls `sync_account_balances` with a target of 0 for every account that isn't archived and isn't already at 0 (`resetItems` in `lib/reset-balances.ts`), so each one gets a single silent adjustment dated today with the note "Reset to Rp 0". No transaction is deleted, no opening balance changes, and nothing needs a migration. The action reads the accounts and balances on the server and takes no input from the client. Undo is `undoSyncedBalances` with the returned ids (the same one balance sync uses), so it removes only those adjustments. It doesn't stamp `balancesCheckedOn`: a zero isn't a balance the user checked against their bank. A confirm step comes first (a native `<details>` with a real form, so it works without JavaScript), and the control isn't drawn when every account is already at 0.
 
@@ -98,7 +111,7 @@ Finance, data, domain rules, settings storage, server actions, auth and security
 
 **Status.** Accepted.
 
-**Decision.** Multi-step mutations that leave broken or duplicated data on partial failure (`delete_all_finance_data`, `rollover_semester`, `split_timetable_slot`, `mark_attendance_batch`) and read-then-write money actions vulnerable to double-clicks or concurrent edits (`generate_recurring_transactions`, `settle_person`, `adjust_account_balance`, `match_account_balance`, `sync_account_balances`) run inside small `SECURITY INVOKER` PL/pgSQL functions with row locks (`FOR UPDATE`) or per-entity `pg_advisory_xact_lock` (acquired in sorted entity-id order for batches so concurrent calls cannot deadlock), and unbounded PostgREST reads paginate in 1,000-row pages via `fetchAllPages` (`src/lib/supabase/paginate.ts`).
+**Decision.** Multi-step mutations that leave broken or duplicated data on partial failure (`delete_all_finance_data`, `rollover_semester`, `split_timetable_slot`, `mark_attendance_batch`) and read-then-write money actions vulnerable to double-clicks or concurrent edits (`generate_recurring_transactions`, `settle_person`, `set_month_balances`, `undo_month_balances`; the older `adjust_account_balance`, `match_account_balance` and `sync_account_balances` were replaced by them on 2026-12-06) run inside small `SECURITY INVOKER` PL/pgSQL functions with row locks (`FOR UPDATE`) or per-entity `pg_advisory_xact_lock` (acquired in sorted entity-id order for batches so concurrent calls cannot deadlock), and unbounded PostgREST reads paginate in 1,000-row pages via `fetchAllPages` (`src/lib/supabase/paginate.ts`).
 
 **Why.** PostgREST has no multi-request transactions and silently caps reads at `max_rows = 1000`. Running the compound writes inside Postgres gives atomic rollback and serialisation while keeping RLS intact through `SECURITY INVOKER`.
 
@@ -202,7 +215,7 @@ Finance, data, domain rules, settings storage, server actions, auth and security
 
 ## 2026-11-16: "Match my real balance" rewrites the opening balance
 
-**Status.** Accepted.
+**Status.** Superseded by "Balances are anchored on month openings" (2026-12-06): setting a balance now writes a month opening, and `accounts.opening_balance` is only an account's starting point.
 
 **Decision.** Reconciling an account sets `opening_balance = real − (balance − opening_balance)` (`reconciledOpening` in `features/finance/schemas/money-math.ts`, tested), leaving every transaction as it is. The alternative, "Adjust", records the difference as an adjustment transaction dated today (`adjustmentFor`). The real balance and the opening balance may be negative.
 

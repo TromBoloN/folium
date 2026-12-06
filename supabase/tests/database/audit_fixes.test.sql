@@ -1,7 +1,7 @@
 -- Tests for audit fixes (#3, #4, #8, #15):
 --   attendance_number_meeting lowest-free numbering, rollover_semester,
 --   split_timetable_slot, delete_all_finance_data, generate_recurring_transactions,
---   settle_person, adjust_account_balance, match_account_balance, and cross-user isolation.
+--   settle_person, set_month_balances, and cross-user isolation.
 begin;
 select plan(24);
 
@@ -16,8 +16,8 @@ select ok(
   and not has_function_privilege('anon', 'public.split_timetable_slot(uuid, date, smallint, time, time, text)', 'execute')
   and not has_function_privilege('anon', 'public.generate_recurring_transactions(uuid, timestamptz, date, date[])', 'execute')
   and not has_function_privilege('anon', 'public.settle_person(uuid, uuid, date)', 'execute')
-  and not has_function_privilege('anon', 'public.adjust_account_balance(uuid, bigint, date, text)', 'execute')
-  and not has_function_privilege('anon', 'public.match_account_balance(uuid, bigint)', 'execute'),
+  and not has_function_privilege('anon', 'public.set_month_balances(jsonb, date)', 'execute')
+  and not has_function_privilege('anon', 'public.undo_month_balances(jsonb)', 'execute'),
   'anon cannot execute any of the new RPC functions'
 );
 
@@ -113,25 +113,33 @@ select is_empty(
   'second settle_person is a no-op (no duplicate settlement)'
 );
 
--- 6. adjust_account_balance is idempotent on double-click; match_account_balance updates opening_balance
+-- 6. set_month_balances writes the month's opening, and is idempotent on double-click
 select is(
-  public.adjust_account_balance('a7777777-0000-0000-0000-000000000020', 120000, '2026-11-22', 'Reconcile'),
-  true,
-  'first adjust_account_balance inserts an adjustment'
+  jsonb_array_length(public.set_month_balances(
+    jsonb_build_array(jsonb_build_object('account_id', 'a7777777-0000-0000-0000-000000000020', 'real_balance', 120000)),
+    '2026-11-22'
+  )),
+  1,
+  'first set_month_balances writes the month opening'
 );
 select is(
-  public.adjust_account_balance('a7777777-0000-0000-0000-000000000020', 120000, '2026-11-22', 'Reconcile'),
-  false,
-  'second adjust_account_balance is a no-op (no duplicate adjustment)'
+  jsonb_array_length(public.set_month_balances(
+    jsonb_build_array(jsonb_build_object('account_id', 'a7777777-0000-0000-0000-000000000020', 'real_balance', 120000)),
+    '2026-11-22'
+  )),
+  0,
+  'second set_month_balances is a no-op (nothing written twice)'
 );
 select lives_ok(
-  $$ select public.match_account_balance('a7777777-0000-0000-0000-000000000020', 150000) $$,
-  'match_account_balance updates opening balance'
+  $$ select public.set_month_balances(
+       jsonb_build_array(jsonb_build_object('account_id', 'a7777777-0000-0000-0000-000000000020', 'real_balance', 150000)),
+       '2026-11-22') $$,
+  'set_month_balances replaces the month opening'
 );
 select is(
   (select balance from public.account_balances where account_id = 'a7777777-0000-0000-0000-000000000020'),
   150000::bigint,
-  'account balance matches target after match_account_balance'
+  'account balance matches target after set_month_balances'
 );
 
 -- 7. generate_recurring_transactions skips stale updated_at
@@ -167,8 +175,10 @@ select throws_ok(
   'P0002', null, 'user B cannot split user A''s slot'
 );
 select throws_ok(
-  $$ select public.adjust_account_balance('a7777777-0000-0000-0000-000000000020', 0, '2026-11-22', 'x') $$,
-  'P0002', null, 'user B cannot adjust user A''s account'
+  $$ select public.set_month_balances(
+       jsonb_build_array(jsonb_build_object('account_id', 'a7777777-0000-0000-0000-000000000020', 'real_balance', 0)),
+       '2026-11-22') $$,
+  'P0002', null, 'user B cannot set user A''s account'
 );
 select lives_ok(
   $$ select public.delete_all_finance_data() $$,

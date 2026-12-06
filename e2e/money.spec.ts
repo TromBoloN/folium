@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { expectNoLayoutBreaks, narrowScreen, signUp, waitForContent, waitForHydration } from "./helpers";
+import { expectNoLayoutBreaks, localDate, narrowScreen, signUp, waitForContent, waitForHydration } from "./helpers";
 
 const LIVIN = "Livin' by Mandiri";
 const card = (page: import("@playwright/test").Page) =>
@@ -164,4 +164,43 @@ test("wide screens show every Money tab; phones keep Goals, Debts and Reports be
     await expect(reports).toBeHidden();
     await expect(more).toBeVisible();
   }
+});
+
+test("a balance you set is pinned: an older transaction doesn't move it, and the balance sheet shows what wasn't tracked", async ({
+  page,
+}) => {
+  await signUp(page);
+  await page.goto("/money/sync");
+  await waitForContent(page);
+  await waitForHydration(page);
+  await page.getByLabel(LIVIN, { exact: true }).fill("1.000.000");
+  await page.getByRole("button", { name: "Update 1 account" }).click();
+  await expect(page).toHaveURL(/\/money$/);
+  await waitForContent(page);
+  await expect(card(page)).toHaveAccessibleName(/balance\s*Rp 1\.000\.000$/);
+
+  // A transaction from two months ago: the history changes, today's balance doesn't.
+  await page.goto("/money/new");
+  await waitForContent(page);
+  await page.getByLabel("Amount", { exact: true }).fill("77.000");
+  await page
+    .getByRole("group", { name: "Account" })
+    .getByRole("radio", { name: new RegExp(LIVIN) })
+    .check();
+  await page.getByLabel("Date", { exact: true }).fill(localDate(-62));
+  await page.getByRole("button", { name: "Add transaction" }).click();
+  await expect(page).toHaveURL(/\/money$/);
+  await waitForContent(page);
+  await expect(card(page)).toHaveAccessibleName(/balance\s*Rp 1\.000\.000$/);
+
+  // The balance sheet says how much of this month's opening wasn't tracked.
+  await page.goto("/money/reports");
+  await waitForContent(page);
+  const sheet = page.getByRole("region", { name: /balance sheet$/ });
+  await expect(sheet).toContainText("Not tracked");
+  await expect(sheet).toContainText("Rp 1.000.000");
+
+  await narrowScreen(page);
+  await waitForContent(page);
+  await expectNoLayoutBreaks(page);
 });

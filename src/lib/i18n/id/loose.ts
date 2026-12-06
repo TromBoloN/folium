@@ -70,8 +70,8 @@ export const loose = {
   "Into account": "Ke rekening",
   "Type one line in the box above and press Enter. Try one of these:":
     "Ketik satu baris di kotak atas lalu tekan Enter. Coba salah satu ini:",
-  "What was in it before your first transaction here (may be negative). Later you can match it to your real balance.":
-    "Isinya sebelum transaksi pertamamu di sini (boleh negatif). Nanti kamu bisa mencocokkannya dengan saldo aslinya.",
+  "What was in it before your first transaction here (may be negative). After that, set the balance from the account's page.":
+    "Isinya sebelum transaksi pertamamu di sini (boleh negatif). Setelah itu, setel saldonya dari halaman rekening.",
   "…and money in": "…dan uang masuk",
   "…or money out": "…atau uang keluar",
   "GPA counts courses with credits and at least one graded assessment, weighted by credits. Grades in progress use what's graded so far.":

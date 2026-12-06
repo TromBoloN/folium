@@ -44,11 +44,9 @@ export const money = {
   "Active filters": "Filter aktif",
   "Add a person": "Tambah orang",
   "Add a savings account": "Tambah rekening tabungan",
-  "Add an adjustment of {amount}": "Tambah penyesuaian {amount}",
   "Add category": "Tambah kategori",
   "Add goal": "Tambah target",
   "Add money": "Tambah uang",
-  "Add note": "Tambah catatan",
   "Add your kos": "Tambah kos-mu",
   "Add: {name}": "Tambah: {name}",
   Added: "Ditambahkan",
@@ -66,7 +64,6 @@ export const money = {
   Amount: "Jumlah",
   "Amount missing: type one": "Jumlah belum ada: ketik jumlahnya",
   "Amount paid for {name}": "Jumlah yang dibayar untuk {name}",
-  "An adjustment instead records the difference today.": "Penyesuaian akan mencatat selisihnya hari ini.",
   "An amount, #category, @account. “+” for income, “to dana” for a transfer.":
     "Jumlah, #kategori, @rekening. “+” untuk pemasukan, “to dana” untuk transfer.",
   "An amount, then optional #category, @account, “to” another account for a transfer, and today or yesterday. Press Enter to add.":
@@ -95,12 +92,9 @@ export const money = {
   "Categories vs {month}": "Kategori vs {month}",
   Categorise: "Beri kategori",
   Category: "Kategori",
-  "Change the opening balance": "Ubah saldo awal",
   "Change {name}": "Ubah {name}",
   "Changes apply to upcoming payments only. Paid ones stay as they were.":
     "Perubahan hanya berlaku untuk pembayaran mendatang. Yang sudah dibayar tetap.",
-  "Changing the opening balance sets it to {amount} and keeps every transaction as it is. Opening balance is a snapshot: run this again after you backfill older transactions.":
-    "Mengubah saldo awal menjadi {amount} dan semua transaksi tetap. Saldo awal adalah potret: jalankan lagi setelah kamu menambahkan transaksi lama.",
   "Choose a category": "Pilih kategori",
   "Choose an account": "Pilih rekening",
   "Choose…": "Pilih…",
@@ -203,7 +197,6 @@ export const money = {
   "Mark received": "Tandai diterima",
   "Mark settled": "Tandai lunas",
   "Match balance": "Cocokkan saldo",
-  "Match my real balance": "Cocokkan dengan saldo asli",
   "Money in": "Uang masuk",
   "Money out": "Uang keluar",
   Month: "Bulan",
@@ -346,11 +339,27 @@ export const money = {
   "{year} so far": "{year} sejauh ini",
   // Balance sync & inline set-balance
   "Update balances": "Perbarui saldo",
+  "Not tracked": "Tidak tercatat",
+  "You last logged a transaction on {date}.": "Transaksi terakhirmu tercatat pada {date}.",
+  "{month} balance sheet": "Neraca {month}",
+  Transfers: "Transfer",
+  Adjustments: "Penyesuaian",
+  "No record this month": "Tidak ada catatan bulan ini",
+  "Months with no record are left out of the line.": "Bulan tanpa catatan tidak digambar di garis.",
+  "Nothing recorded for {month}.": "Tidak ada catatan untuk {month}.",
+  "Not tracked is what changed outside the app: the balance you set for the month minus last month's closing.":
+    "Tidak tercatat adalah perubahan di luar aplikasi: saldo yang kamu setel untuk bulan itu dikurangi saldo akhir bulan lalu.",
+  "Add note": "Tambah catatan",
+  "This sets where {month} starts from. Earlier months stay as they were.":
+    "Ini menentukan titik awal {month}. Bulan-bulan sebelumnya tetap seperti semula.",
+  "Set balance to {amount}": "Setel saldo ke {amount}",
+  "This sets where this month starts from. Earlier months stay as they were, and the difference shows on the balance sheet as not tracked.":
+    "Ini menentukan titik awal bulan ini. Bulan-bulan sebelumnya tetap seperti semula, dan selisihnya tampil di neraca bulanan sebagai tidak tercatat.",
   "Reset to Rp 0": "Setel ulang ke Rp 0",
   "Set 1 account to Rp 0?": "Setel 1 rekening ke Rp 0?",
   "Set {n} accounts to Rp 0?": "Setel {n} rekening ke Rp 0?",
-  "Your transactions stay. Each account gets one adjustment that brings it to Rp 0, and Undo is there right after.":
-    "Transaksimu tetap ada. Setiap rekening mendapat satu penyesuaian yang membawanya ke Rp 0, dan Urungkan tersedia tepat setelahnya.",
+  "Your transactions stay. This month starts from balances that make every account Rp 0, and Undo is there right after.":
+    "Transaksimu tetap ada. Bulan ini dimulai dari saldo yang membuat setiap rekening Rp 0, dan Urungkan tersedia tepat setelahnya.",
   "Reset 1 account": "Setel ulang 1 rekening",
   "Reset {n} accounts": "Setel ulang {n} rekening",
   "Reset 1 account to Rp 0": "1 rekening disetel ulang ke Rp 0",
@@ -363,8 +372,6 @@ export const money = {
   "Now {amount}": "Sekarang {amount}",
   "Already matches": "Sudah cocok",
   "Balance already matches": "Saldo sudah cocok",
-  "Silent adjustment": "Penyesuaian senyap",
-  "Optional note": "Catatan opsional",
   "Update 1 account": "Perbarui 1 rekening",
   "Update {n} accounts": "Perbarui {n} rekening",
   "Updated 1 account": "1 rekening diperbarui",

@@ -6,15 +6,7 @@ import { formatIdr } from "./format-idr";
 import { goalPace, personBalanceLabel, settlementFor, splitBill } from "./goals-debts";
 import { cadenceLabel, clampedDate, dueDatesUntil, monthlyEquivalent, occurrencesBetween } from "./recurrence";
 import { remindersDue, upcomingBills, weekKey } from "./reminders";
-import {
-  categoryTrends,
-  insights,
-  monthlyInOut,
-  netWorthByMonth,
-  type ReportRow,
-  savingsRate,
-  topPayees,
-} from "./reports";
+import { categoryTrends, insights, monthlyInOut, type ReportRow, savingsRate, topPayees } from "./reports";
 import { forecast, nextPayday, type PlannedRow, safeToSpend } from "./safe-to-spend";
 
 const monthly = (dueDay: number, startsOn: string, extra = {}) => ({
@@ -298,14 +290,6 @@ describe("reports", () => {
     ]);
     expect(savingsRate(1_000_000n, 200_000n)).toBe(80);
     expect(savingsRate(0n, 5n)).toBeNull();
-  });
-
-  it("works net worth backwards from today's total", () => {
-    // From 2026-10-31 to now: −300 000 −50 000 −70 000 −2 500 = −422 500
-    expect(netWorthByMonth(1_000_000n, rows, ["2026-10-31", "2026-11-30"])).toEqual([
-      { month: "2026-10", total: 1_422_500n },
-      { month: "2026-11", total: 1_000_000n },
-    ]);
   });
 
   it("rolls trends into parents, ranks payees, and writes insights", () => {

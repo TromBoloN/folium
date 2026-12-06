@@ -6,15 +6,14 @@ import { useRef, useState, useTransition } from "react";
 import { useToast } from "@/components/toast/toaster";
 import { useI18n } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
-import { setAccountBalanceInline } from "../actions/accounts";
-import { deleteTransaction } from "../actions/transactions";
+import { setAccountBalanceInline, undoBalanceChange } from "../actions/accounts";
 import { formatIdr, groupDigits } from "../lib/format-idr";
 import { MoneyCountUp } from "./money-count-up";
 
 /**
  * Tap-to-set balance on an account card. Sits at z-10 over the card's
  * stretched link (zero nested interactive elements). Typing a new balance and
- * pressing Enter runs a silent adjustment with a 1-tap Undo toast.
+ * pressing Enter sets this month's opening so the account reads it, with a 1-tap Undo toast.
  */
 export function AccountBalanceInline({
   accountId,
@@ -67,15 +66,15 @@ export function AccountBalanceInline({
       }
       setDisplay(result.data.balance);
       setEditing(false);
-      const txId = result.data.id;
-      if (txId) {
+      const { changes } = result.data;
+      if (changes.length > 0) {
         toast({
           message: t("{name}: {amount}", { name: accountName, amount: formatIdr(BigInt(result.data.balance)) }),
           duration: 8000,
           action: {
             label: t("Undo"),
             onClick: async () => {
-              const undone = await deleteTransaction(txId);
+              const undone = await undoBalanceChange(changes);
               if (!undone.ok) toast({ message: tl(undone.error), tone: "error" });
               else router.refresh();
             },

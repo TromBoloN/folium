@@ -32,6 +32,7 @@ export async function financeBackup() {
   const supabase = await createClient();
   const tables = [
     ["accounts", "*, opening_balance::text"],
+    ["account_month_openings", "*, balance::text"],
     ["categories", "*"],
     ["transactions", "*, amount::text, fee_amount::text"],
     ["recurring_rules", "*, amount::text"],

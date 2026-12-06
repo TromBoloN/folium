@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { realBalanceSchema, transactionFiltersSchema, transactionFormSchema, transactionRow } from "./index";
-import { adjustmentFor, groupByDay, monthBounds, monthTotals, reconciledOpening } from "./money-math";
+import { groupByDay, monthBounds, monthTotals } from "./money-math";
 
 const A = "0b9f4b8e-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
 const B = "1b9f4b8e-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
@@ -125,20 +125,6 @@ describe("filters and real balance", () => {
 });
 
 describe("money math", () => {
-  it("reconciledOpening makes the balance equal the real amount", () => {
-    // opening 100k, movements −30k → balance 70k; the bank says 95k → opening becomes 125k.
-    expect(reconciledOpening(70_000n, 100_000n, 95_000n)).toBe(125_000n);
-    const opening = reconciledOpening(70_000n, 100_000n, 95_000n);
-    expect(opening + (70_000n - 100_000n)).toBe(95_000n);
-    expect(reconciledOpening(0n, 0n, -5_000n)).toBe(-5_000n);
-  });
-
-  it("adjustmentFor is the signed difference, or nothing", () => {
-    expect(adjustmentFor(70_000n, 95_000n)).toEqual({ direction: "in", amount: 25_000n });
-    expect(adjustmentFor(70_000n, 60_000n)).toEqual({ direction: "out", amount: 10_000n });
-    expect(adjustmentFor(70_000n, 70_000n)).toBeNull();
-  });
-
   it("month bounds, leap years and December", () => {
     expect(monthBounds("2026-11")).toEqual({ from: "2026-11-01", to: "2026-11-30" });
     expect(monthBounds("2028-02")).toEqual({ from: "2028-02-01", to: "2028-02-29" });

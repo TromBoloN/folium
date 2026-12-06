@@ -8,15 +8,16 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/client";
 import { plural } from "@/lib/i18n/core";
 import { cn } from "@/lib/utils";
-import { resetBalances, undoSyncedBalances } from "../actions/accounts";
+import { resetBalances, undoBalanceChange } from "../actions/accounts";
+import { parseBalanceChanges } from "../lib/balance-changes";
 import { ToastForm } from "./toast-form";
 
 /**
  * "Reset to Rp 0", under the account cards, with a confirm step. It only changes balances:
- * every transaction stays, and each account gets one silent adjustment that brings it to 0.
+ * every transaction stays, and this month's opening is set so each account reads 0.
  * `count` is how many accounts aren't at 0 (the parent doesn't render this when it's none).
  * A native <details> and a real form, so it works without JavaScript; with it, a toast
- * offers Undo, which removes the adjustments again.
+ * offers Undo, which puts the openings back.
  */
 export function ResetBalances({ count }: { count: number }) {
   const { t, tl } = useI18n();
@@ -24,21 +25,21 @@ export function ResetBalances({ count }: { count: number }) {
   const router = useRouter();
   const details = useRef<HTMLDetailsElement>(null);
 
-  const offerUndo = ({ ids: joined }: Record<string, string>) => {
-    const ids = joined.split(",").filter(Boolean);
+  const offerUndo = ({ changes: text }: Record<string, string>) => {
+    const changes = parseBalanceChanges(text);
     toast({
       message:
-        ids.length === 0
+        changes.length === 0
           ? t("Balances are already at Rp 0")
-          : t(plural(ids.length, "Reset 1 account to Rp 0", "Reset {n} accounts to Rp 0"), { n: ids.length }),
+          : t(plural(changes.length, "Reset 1 account to Rp 0", "Reset {n} accounts to Rp 0"), { n: changes.length }),
       duration: 8000,
       action:
-        ids.length === 0
+        changes.length === 0
           ? undefined
           : {
               label: t("Undo"),
               onClick: async () => {
-                const undone = await undoSyncedBalances(ids);
+                const undone = await undoBalanceChange(changes);
                 if (!undone.ok) toast({ message: tl(undone.error), tone: "error" });
                 else router.refresh();
               },
@@ -63,7 +64,7 @@ export function ResetBalances({ count }: { count: number }) {
         </p>
         <p className="text-muted-foreground text-sm">
           {t(
-            "Your transactions stay. Each account gets one adjustment that brings it to Rp 0, and Undo is there right after.",
+            "Your transactions stay. This month starts from balances that make every account Rp 0, and Undo is there right after.",
           )}
         </p>
         <div className="flex flex-wrap items-center gap-2">

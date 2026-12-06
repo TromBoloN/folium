@@ -72,7 +72,7 @@ export function ImportForm({
         </p>
         <div className="flex flex-wrap gap-2">
           <Button asChild size="sm">
-            <Link href={`/money/accounts/${state.accountId}#reconcile`}>{t("Match my real balance")}</Link>
+            <Link href={`/money/accounts/${state.accountId}#reconcile`}>{t("Set balance")}</Link>
           </Button>
           <Button asChild size="sm" variant="outline">
             <Link href={`/money/transactions?account=${state.accountId}`}>{t("See them")}</Link>

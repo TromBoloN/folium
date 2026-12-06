@@ -35,6 +35,7 @@ Each of these has already cost time once.
 - PostgREST can't embed the composite self-reference on `tasks`; load subtasks with a second query.
 - Date-only deadlines are pinned to the time zone in effect when saved (a later zone change can show them a day off).
 - The language preference is stored but not applied: `<html lang>` stays `en` until translations exist.
+- **Balances are anchored on month openings.** Read `account_balances`; never re-sum rows in TypeScript. After a balance is set for a month, rows dated before that month stop moving it (by design), so a forgotten old expense changes that month's sheet, not today's balance. `effectOn` (TS) mirrors `transaction_effect` (SQL): change them together.
 - The seed hardcodes the demo user's UUID and the Docker container name `supabase_db_folium-web` (from `project_id` in `supabase/config.toml`).
 
 ## Testing

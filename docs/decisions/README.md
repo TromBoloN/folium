@@ -15,6 +15,7 @@ Add a decision at the top of its area's file with a date, **Status**, **Decision
 
 **Finance**
 
+- [2026-12-06: Balances are anchored on month openings; setting a balance writes the opening](backend.md#2026-12-06-balances-are-anchored-on-month-openings-setting-a-balance-writes-the-opening)
 - [2026-12-06: Reset to Rp 0 adds silent adjustments and never deletes history](backend.md#2026-12-06-reset-to-rp-0-adds-silent-adjustments-and-never-deletes-history)
 - [2026-11-16: Bills never create tasks; tasks are for class assignments](backend.md#2026-11-16-bills-never-create-tasks-tasks-are-for-class-assignments)
 - [2026-11-16: Debts are transaction kinds, not a separate ledger](backend.md#2026-11-16-debts-are-transaction-kinds-not-a-separate-ledger)

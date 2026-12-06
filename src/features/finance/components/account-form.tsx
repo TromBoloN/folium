@@ -53,24 +53,26 @@ export function AccountForm({ defaults }: { defaults: AccountDefaults }) {
           options={ACCOUNT_TYPES.map((type) => ({ value: type, label: t(ACCOUNT_TYPE_LABELS[type]) }))}
           error={errors.type}
         />
-        <Field
-          id="openingBalance"
-          label="Opening balance"
-          optional
-          error={errors.openingBalance}
-          hint="What was in it before your first transaction here (may be negative). Later you can match it to your real balance."
-        >
-          <Input
+        {defaults.id ? null : (
+          <Field
             id="openingBalance"
-            name="openingBalance"
-            inputMode="decimal"
-            autoComplete="off"
-            defaultValue={value("openingBalance")}
-            placeholder={t("e.g. {example}", { example: "250.000" })}
-            aria-invalid={errors.openingBalance ? true : undefined}
-            aria-describedby={describedBy("openingBalance", errors.openingBalance, "hint")}
-          />
-        </Field>
+            label="Opening balance"
+            optional
+            error={errors.openingBalance}
+            hint="What was in it before your first transaction here (may be negative). After that, set the balance from the account's page."
+          >
+            <Input
+              id="openingBalance"
+              name="openingBalance"
+              inputMode="decimal"
+              autoComplete="off"
+              defaultValue={value("openingBalance")}
+              placeholder={t("e.g. {example}", { example: "250.000" })}
+              aria-invalid={errors.openingBalance ? true : undefined}
+              aria-describedby={describedBy("openingBalance", errors.openingBalance, "hint")}
+            />
+          </Field>
+        )}
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"

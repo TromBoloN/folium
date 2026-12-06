@@ -10,12 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requireUser } from "@/features/auth/queries";
-import { adjustToRealBalance, matchRealBalance } from "@/features/finance/actions/accounts";
+import { setAccountBalance } from "@/features/finance/actions/accounts";
 import { AccountForm } from "@/features/finance/components/account-form";
 import { formatIdr, groupDigits } from "@/features/finance/lib/format-idr";
 import { type Account, ensureFinanceDefaults, listAccounts } from "@/features/finance/queries";
 import { realBalanceSchema } from "@/features/finance/schemas";
-import { adjustmentFor, reconciledOpening } from "@/features/finance/schemas/money-math";
 import { rich } from "@/lib/i18n/rich";
 import { getI18n, getT } from "@/lib/i18n/server";
 
@@ -64,25 +63,26 @@ async function AccountDetail({ params, searchParams }: Props) {
 }
 
 /**
- * Match the app to the bank: the user types the real balance, sees the
- * difference, then either rewrites the opening balance or records an adjustment.
+ * Match the app to the bank: the user types the real balance, sees the difference, then sets it.
+ * That writes this month's opening, so the account reads the real balance from now on; earlier
+ * months stay as they were and the difference shows on the balance sheet as not tracked.
  * A GET form, so the preview works without JavaScript.
  */
 async function Reconcile({ account, real, matched }: { account: Account; real: string; matched: boolean }) {
   const { t, tl } = await getI18n();
   const parsed = real ? realBalanceSchema.safeParse({ accountId: account.id, real }) : null;
   const target = parsed?.success ? parsed.data.real : null;
-  const adjustment = target !== null ? adjustmentFor(account.balance, target) : null;
+  const difference = target === null ? null : target - account.balance;
   return (
     <section id="reconcile" aria-labelledby="reconcile-h" className="tile flex scroll-mt-24 flex-col gap-4 p-5">
       <div className="flex flex-col gap-1">
         <h2 id="reconcile-h" className="flex items-center gap-2 font-medium">
           <Scale aria-hidden className="size-4 text-muted-foreground" />
-          {t("Match my real balance")}
+          {t("Set balance")}
         </h2>
         <p className="text-muted-foreground text-sm">
           {rich(t("Folium shows {amount}."), {
-            amount: <span className="font-medium text-foreground tabular-nums">{formatIdr(account.balance)}</span>,
+            amount: <span className="amount font-medium text-foreground">{formatIdr(account.balance)}</span>,
           })}{" "}
           {t("Type what your bank or e-wallet app shows right now.")}
         </p>
@@ -94,7 +94,7 @@ async function Reconcile({ account, real, matched }: { account: Account; real: s
         </p>
       ) : null}
       <form method="get" action="#reconcile" className="flex flex-wrap items-end gap-2">
-        <div className="grid gap-1.5">
+        <div className="grid min-w-0 gap-1.5">
           <Label htmlFor="real">{t("Real balance")}</Label>
           <Input
             id="real"
@@ -103,7 +103,7 @@ async function Reconcile({ account, real, matched }: { account: Account; real: s
             autoComplete="off"
             defaultValue={real}
             placeholder={t("e.g. {example}", { example: "1.250.000" })}
-            className="w-48"
+            className="w-48 max-w-full"
             aria-invalid={parsed && !parsed.success ? true : undefined}
             aria-describedby={parsed && !parsed.success ? "real-error" : undefined}
           />
@@ -117,36 +117,27 @@ async function Reconcile({ account, real, matched }: { account: Account; real: s
           {tl(parsed.error.issues[0]?.message ?? "Enter an amount.")}
         </p>
       ) : null}
-      {target !== null ? (
-        adjustment === null ? (
+      {target !== null && difference !== null ? (
+        difference === 0n ? (
           <p className="text-sm">{t("It already matches.")}</p>
         ) : (
           <div className="flex flex-col gap-3 rounded-xl border border-border-soft p-4">
             <p className="text-sm">
               {t("Difference:")}{" "}
-              <span className="font-medium tabular-nums">
-                {adjustment.direction === "in" ? "+" : "−"}
-                {formatIdr(adjustment.amount)}
+              <span className="amount font-medium">
+                {difference > 0n ? "+" : "−"}
+                {formatIdr(difference > 0n ? difference : -difference)}
               </span>
             </p>
-            <div className="flex flex-wrap gap-2">
-              <ActionForm action={matchRealBalance} fields={{ accountId: account.id, real }}>
-                <SubmitButton size="sm">{t("Change the opening balance")}</SubmitButton>
-              </ActionForm>
-              <ActionForm action={adjustToRealBalance} fields={{ accountId: account.id, real }}>
-                <SubmitButton size="sm" variant="outline">
-                  {t("Add an adjustment of {amount}", {
-                    amount: `${adjustment.direction === "in" ? "+" : "−"}${formatIdr(adjustment.amount)}`,
-                  })}
-                </SubmitButton>
+            <div>
+              <ActionForm action={setAccountBalance} fields={{ accountId: account.id, real }}>
+                <SubmitButton size="sm">{t("Set balance to {amount}", { amount: formatIdr(target) })}</SubmitButton>
               </ActionForm>
             </div>
             <p className="text-muted-foreground text-xs">
               {t(
-                "Changing the opening balance sets it to {amount} and keeps every transaction as it is. Opening balance is a snapshot: run this again after you backfill older transactions.",
-                { amount: formatIdr(reconciledOpening(account.balance, account.openingBalance, target)) },
-              )}{" "}
-              {t("An adjustment instead records the difference today.")}
+                "This sets where this month starts from. Earlier months stay as they were, and the difference shows on the balance sheet as not tracked.",
+              )}
             </p>
           </div>
         )

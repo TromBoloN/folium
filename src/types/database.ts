@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "accounts": {
+            "account_month_openings": {
+                  Row: {
+                    "account_id": string,"balance": number,"created_at": string,"id": string,"month_start": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"balance": number,"created_at"?: string,"id"?: string,"month_start": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"balance"?: number,"created_at"?: string,"id"?: string,"month_start"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "account_month_openings_account_fk"
+      columns: ["account_id","user_id"]
+isOneToOne: false
+      referencedRelation: "account_balances"
+      referencedColumns: ["account_id","user_id"]
+    },{
+      foreignKeyName: "account_month_openings_account_fk"
+      columns: ["account_id","user_id"]
+isOneToOne: false
+      referencedRelation: "accounts"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"accounts": {
                   Row: {
                     "archived_at": string | null,"color": string,"created_at": string,"currency": string,"icon": string | null,"id": string,"is_spendable": boolean,"name": string,"opening_balance": number,"sort_order": number,"type": string,"updated_at": string,"user_id": string
                   }
@@ -477,8 +503,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "adjust_account_balance":
-{ Args: { "p_account_id": string,"p_note": string,"p_occurred_on": string,"p_real_balance": number }; Returns: boolean
+            "account_month_sheet":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "account_id": string,"adjustments": string,"closing": string,"debts": string,"money_in": string,"money_out": string,"month_start": string,"not_tracked": string,"opening": string,"tracked": boolean,"transfers": string
+            }[]
                            },
 "cleanup_bill_tasks":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -495,14 +523,14 @@ isOneToOne: false
 "mark_attendance_batch":
 { Args: { "p_rows": Json,"p_status": string }; Returns: (string)[]
                            },
-"match_account_balance":
-{ Args: { "p_account_id": string,"p_real_balance": number }; Returns: undefined
-                           },
 "rollover_semester":
 { Args: { "p_archive_old": boolean,"p_copy_slots": boolean,"p_counted_from": string,"p_ends_on"?: string,"p_from"?: string,"p_starts_on"?: string,"p_to": string }; Returns: number
                            },
 "set_current_meeting":
 { Args: { "p_course_id": string,"p_next": number }; Returns: undefined
+                           },
+"set_month_balances":
+{ Args: { "p_items": Json,"p_today": string }; Returns: Json
                            },
 "settle_person":
 { Args: { "p_account_id": string,"p_occurred_on": string,"p_person_id": string }; Returns: {
@@ -512,8 +540,11 @@ isOneToOne: false
 "split_timetable_slot":
 { Args: { "p_end_time": string,"p_from": string,"p_location"?: string,"p_slot_id": string,"p_start_time": string,"p_weekday": number }; Returns: undefined
                            },
-"sync_account_balances":
-{ Args: { "p_items": Json,"p_occurred_on": string }; Returns: (string)[]
+"transaction_effect":
+{ Args: { "p_account": string,"t": Omit<Database["public"]['Tables']["transactions"]['Row'], Database["public"]['Tables']["transactions"]['ComputedFields']> }; Returns: number
+                           },
+"undo_month_balances":
+{ Args: { "p_items": Json }; Returns: undefined
                            }
           }
           Enums: {

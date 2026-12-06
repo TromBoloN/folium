@@ -1,5 +1,5 @@
--- Tests for mark_attendance_batch and sync_account_balances: status check,
--- multi-course numbering, multi-account sync, idempotency, and cross-user isolation.
+-- Tests for mark_attendance_batch and set_month_balances: status check,
+-- multi-course numbering, multi-account balance setting, idempotency, and cross-user isolation.
 begin;
 select plan(13);
 
@@ -9,7 +9,7 @@ insert into auth.users (id, email) values
 
 select ok(
   not has_function_privilege('anon', 'public.mark_attendance_batch(jsonb, text)', 'execute')
-  and not has_function_privilege('anon', 'public.sync_account_balances(jsonb, date)', 'execute'),
+  and not has_function_privilege('anon', 'public.set_month_balances(jsonb, date)', 'execute'),
   'anon cannot execute catch-up batch RPCs'
 );
 
@@ -102,40 +102,40 @@ select is(
   'extra session gets the next meeting number (2)'
 );
 
--- sync_account_balances: multi-account batch, idempotency, and cross-user isolation.
+-- set_month_balances: multi-account batch, idempotency, and cross-user isolation.
 insert into public.accounts (id, name, type, opening_balance) values
   ('c1111111-0000-0000-0000-000000000031', 'Bank A', 'bank', 500000),
   ('c1111111-0000-0000-0000-000000000032', 'Wallet B', 'cash', 100000);
 
 select is(
-  cardinality(
-    public.sync_account_balances(
+  jsonb_array_length(
+    public.set_month_balances(
       jsonb_build_array(
-        jsonb_build_object('account_id', 'c1111111-0000-0000-0000-000000000032', 'real_balance', 150000, 'note', 'Found cash'),
+        jsonb_build_object('account_id', 'c1111111-0000-0000-0000-000000000032', 'real_balance', 150000),
         jsonb_build_object('account_id', 'c1111111-0000-0000-0000-000000000031', 'real_balance', 350000)
       ),
       '2026-11-22'
     )
   ),
   2,
-  'sync_account_balances inserts 2 adjustment rows for 2 changed accounts'
+  'set_month_balances writes 2 month openings for 2 changed accounts'
 );
 
 select is(
   (select balance from public.account_balances where account_id = 'c1111111-0000-0000-0000-000000000031'),
   350000::bigint,
-  'first account balance equals target after sync'
+  'first account balance equals target after setting'
 );
 
 select is(
   (select balance from public.account_balances where account_id = 'c1111111-0000-0000-0000-000000000032'),
   150000::bigint,
-  'second account balance equals target after sync'
+  'second account balance equals target after setting'
 );
 
 select is(
-  cardinality(
-    public.sync_account_balances(
+  jsonb_array_length(
+    public.set_month_balances(
       jsonb_build_array(
         jsonb_build_object('account_id', 'c1111111-0000-0000-0000-000000000031', 'real_balance', 350000),
         jsonb_build_object('account_id', 'c1111111-0000-0000-0000-000000000032', 'real_balance', 150000)
@@ -144,21 +144,21 @@ select is(
     )
   ),
   0,
-  're-running sync_account_balances with same targets is a no-op'
+  're-running set_month_balances with same targets is a no-op'
 );
 
--- Cross-user isolation: user B cannot mark user A's course/slot or sync user A's account.
+-- Cross-user isolation: user B cannot mark user A's course/slot or set user A's account.
 select set_config('request.jwt.claims', '{"sub":"c2222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
 select throws_ok(
   $$
-    select public.sync_account_balances(
+    select public.set_month_balances(
       jsonb_build_array(
         jsonb_build_object('account_id', 'c1111111-0000-0000-0000-000000000031', 'real_balance', 0)
       ),
       '2026-11-22'
     )
   $$,
-  'P0002', null, 'user B cannot sync user A''s account'
+  'P0002', null, 'user B cannot set user A''s account'
 );
 select throws_ok(
   $$

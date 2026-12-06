@@ -40,40 +40,6 @@ export function savingsRate(income: bigint, expense: bigint): number | null {
   return Number(((income - expense) * 100n) / income);
 }
 
-/** A posted row's effect on the total of all accounts (transfers only lose their fee). */
-export function netWorthEffect(r: ReportRow): bigint {
-  if (!posted(r)) return 0n;
-  switch (r.kind) {
-    case "income":
-    case "repay":
-    case "borrow":
-      return r.amount;
-    case "expense":
-    case "lend":
-    case "payback":
-      return -r.amount;
-    case "adjustment":
-      return r.adjustmentDirection === "in" ? r.amount : r.adjustmentDirection === "out" ? -r.amount : 0n;
-    case "transfer":
-      return -r.feeAmount;
-    default:
-      return 0n;
-  }
-}
-
-/**
- * Total balance at the end of each month, worked backwards from today's total
- * (which comes from account_balances, like the sparklines). `rows` must cover
- * everything after the first month's end, future-dated posted rows included.
- */
-export function netWorthByMonth(currentTotal: bigint, rows: readonly ReportRow[], monthEnds: readonly IsoDate[]) {
-  return monthEnds.map((end) => {
-    let total = currentTotal;
-    for (const r of rows) if (r.occurredOn > end) total -= netWorthEffect(r);
-    return { month: end.slice(0, 7), total };
-  });
-}
-
 export type Trend = {
   categoryId: string;
   name: string;

@@ -1,22 +1,5 @@
 import { addDays } from "../lib/local-date";
 
-/**
- * "Match my real balance": the opening balance that makes the computed balance
- * equal what the bank app shows, keeping every transaction as it is.
- *   balance = opening + movements  →  new opening = real − (balance − opening)
- * Opening balance is a snapshot: re-run after backfilling older transactions.
- */
-export function reconciledOpening(balance: bigint, opening: bigint, real: bigint): bigint {
-  return real - (balance - opening);
-}
-
-/** "Adjust": the adjustment that takes the balance to the real amount; null if it already matches. */
-export function adjustmentFor(balance: bigint, real: bigint): { direction: "in" | "out"; amount: bigint } | null {
-  const diff = real - balance;
-  if (diff === 0n) return null;
-  return diff > 0n ? { direction: "in", amount: diff } : { direction: "out", amount: -diff };
-}
-
 /** "2026-02" → first and last day, leap years included. */
 export function monthBounds(month: string): { from: string; to: string } {
   const [y, m] = month.split("-").map(Number);
