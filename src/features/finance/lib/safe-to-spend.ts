@@ -67,17 +67,17 @@ export function daysBetween(from: IsoDate, to: IsoDate): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
+/**
+ * Either money is left (`state: "left"`, with the amount per day) or the bills already
+ * exceed the balance (`state: "over"`, with by how much, always positive).
+ */
 export type SafeToSpend = {
   liquid: bigint;
   outflows: bigint;
   payday: IsoDate;
   paydayFromIncome: boolean;
   days: number;
-  /** Per day when there's money left; null when over. */
-  perDay: bigint | null;
-  /** How much over (positive) when the bills already exceed the balance. */
-  over: bigint | null;
-};
+} & ({ state: "left"; perDay: bigint } | { state: "over"; over: bigint });
 
 export function safeToSpend(input: {
   liquid: bigint;
@@ -95,15 +95,10 @@ export function safeToSpend(input: {
   }
   const days = Math.max(daysBetween(input.today, payday.date), 1);
   const free = input.liquid - outflows;
-  return {
-    liquid: input.liquid,
-    outflows,
-    payday: payday.date,
-    paydayFromIncome: payday.fromIncome,
-    days,
-    perDay: free >= 0n ? free / BigInt(days) : null,
-    over: free < 0n ? -free : null,
-  };
+  const facts = { liquid: input.liquid, outflows, payday: payday.date, paydayFromIncome: payday.fromIncome, days };
+  return free >= 0n
+    ? { ...facts, state: "left", perDay: free / BigInt(days) }
+    : { ...facts, state: "over", over: -free };
 }
 
 /**

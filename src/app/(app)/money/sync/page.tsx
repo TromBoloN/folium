@@ -5,7 +5,7 @@ import { SyncBalancesScreen } from "@/features/finance/components/sync-balances-
 import { getT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getT())("Sync balances") };
+  return { title: (await getT())("Update balances") };
 }
 
 export default function SyncBalancesPage() {

@@ -7,10 +7,8 @@ import { Tile } from "./tile";
 
 type Props = {
   label: string;
-  value: number | null;
+  value: number;
   decimals?: number;
-  /** Shown instead of the number when value is null. */
-  placeholder?: string;
   hint?: string;
   href?: string;
   tone?: "default" | "danger" | "warning";
@@ -21,24 +19,14 @@ type Props = {
 const NUMBER_TONE = { default: "text-foreground", danger: "text-destructive", warning: "text-warning" } as const;
 
 /** A big serif numeral with a label. Counts up on entrance; links somewhere useful if given an href. */
-export function StatTile({
-  label,
-  value,
-  decimals,
-  placeholder = "–",
-  hint,
-  href,
-  tone = "default",
-  reveal,
-  className,
-}: Props) {
+export function StatTile({ label, value, decimals, hint, href, tone = "default", reveal, className }: Props) {
   const body = (
     <>
       <span
         data-slot="stat-value"
         className={cn("font-display font-medium text-4xl leading-none", NUMBER_TONE[value ? tone : "default"])}
       >
-        {value === null ? placeholder : <CountUp value={value} decimals={decimals} />}
+        <CountUp value={value} decimals={decimals} />
       </span>
       <span className="flex flex-col">
         <span data-slot="stat-label" className="font-medium text-sm leading-tight">
@@ -56,7 +44,6 @@ export function StatTile({
     "flex min-h-28 flex-col justify-between gap-3 p-4 @4xl:min-h-0 @4xl:flex-row @4xl:items-center @4xl:justify-start @4xl:gap-4";
   return (
     <Tile
-      spotlight={Boolean(href)}
       reveal={reveal}
       data-slot="stat"
       data-tone={value ? tone : "default"}

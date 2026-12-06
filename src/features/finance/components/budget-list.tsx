@@ -80,7 +80,7 @@ export async function BudgetList({
           </div>
           {editable ? (
             <ToastForm action={deleteBudget} fields={{ id: p.id }} className="items-end">
-              <SubmitButton size="sm" variant="ghost" className="h-7 text-muted-foreground">
+              <SubmitButton size="sm" variant="ghost" className="text-muted-foreground">
                 <Trash2 aria-hidden />
                 {t("Remove")}
                 <span className="sr-only">{t(" the {name} budget", { name: p.name })}</span>

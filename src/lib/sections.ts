@@ -44,16 +44,19 @@ export const SCHOOL_TABS: readonly SectionTab[] = [
 ];
 export const SCHOOL_PATHS = SCHOOL_TABS.map((t) => t.href);
 
-/** Money: tabs appear only once their page exists. Overview is exact; the rest cover their sub-pages. */
+/** Money's everyday tabs. Overview is exact; the rest cover their sub-pages. */
 export const MONEY_TABS: readonly SectionTab[] = [
   { label: "Overview", href: "/money", matchPrefix: false },
   { label: "Transactions", href: "/money/transactions", matchPrefix: true },
   { label: "Recurring", href: "/money/recurring", matchPrefix: true },
   { label: "Budgets", href: "/money/budgets", matchPrefix: true },
+];
+/** Money's less frequent pages, behind the "More" menu at the end of the tab bar. */
+export const MONEY_MORE_TABS: readonly SectionTab[] = [
   { label: "Goals", href: "/money/goals", matchPrefix: true },
   { label: "Debts", href: "/money/debts", matchPrefix: true },
   { label: "Reports", href: "/money/reports", matchPrefix: true },
 ];
-/** Setup pages behind Money's gear menu: they show "Manage" as current. */
+/** Setup pages behind Money's gear menu: they show "Setup" as current. */
 export const MONEY_MANAGE_PATHS = ["/money/accounts", "/money/categories", "/money/import"];
 export const isMoneyManagePath = (path: string) => MONEY_MANAGE_PATHS.some((p) => isUnder(path, p));

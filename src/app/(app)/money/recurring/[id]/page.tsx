@@ -107,7 +107,7 @@ async function Edit({ params }: Pick<PageProps<"/money/recurring/[id]">, "params
                 type="date"
                 min={today}
                 required
-                className="h-9 rounded-md border border-border bg-surface-1 px-2 text-sm"
+                className="min-h-(--hit) rounded-md border border-border bg-surface-1 px-2 text-sm"
               />
               <SubmitButton size="sm" variant="outline">
                 <Pause aria-hidden />

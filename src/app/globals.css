@@ -100,9 +100,6 @@
   --shadow-tile: 0 1px 2px var(--shadow-color), 0 8px 24px -14px var(--shadow-color), inset 0 1px 0 var(--highlight);
   --shadow-raised: 0 2px 6px var(--shadow-color), 0 18px 40px -18px var(--shadow-color), inset 0 1px 0 var(--highlight);
 
-  /* Ambient glow: stronger in dark, faint in light. */
-  --glow-a: light-dark(oklch(0.86 0.09 var(--hue) / 0.45), oklch(0.55 0.13 var(--hue) / 0.2));
-  --glow-b: light-dark(oklch(0.88 0.07 calc(var(--hue) + 50) / 0.35), oklch(0.5 0.1 calc(var(--hue) + 40) / 0.16));
   --grain-opacity: 0.035;
 
   /* The page behind everything (body). A pack may use a gradient here; the ambient layer sits on top. */
@@ -113,7 +110,7 @@
   --tile-border: var(--border-soft);
   --tile-border-width: 1px;
   --tile-shadow: var(--shadow-tile);
-  /* clip-path for shaped cards (cut corners). Clips the shadow and the spotlight too. */
+  /* clip-path for shaped cards (cut corners). Clips the shadow too. */
   --tile-clip: none;
   /* How strongly a course colour tints a card (.tile-tinted): background, border. */
   --tint-surface: 13%;
@@ -152,6 +149,14 @@
   /* How far things travel when they enter; "subtle" motion keeps fades but drops movement. */
   --rise: 10px;
   --stagger: 40ms;
+
+  /* The smallest height of anything tappable (buttons, chips, tabs, inputs). Taller on touch screens. */
+  --hit: 2.25rem;
+}
+@media (pointer: coarse) {
+  :root {
+    --hit: 2.75rem;
+  }
 }
 
 /* Mode */
@@ -285,6 +290,10 @@
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.45;
 
+  /* Headline figures (a total, a balance): scale with the width so a large amount never overflows. */
+  --text-figure: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
+  --text-figure--line-height: 1.05;
+
   --ease-out: var(--ease-out);
 }
 
@@ -300,6 +309,11 @@
     background: var(--app-bg);
     font-feature-settings: "cv11", "ss01";
   }
+  /* A long word with no break (a course name, a payee, an email) wraps inside its box instead of pushing out of it.
+     `break-word` rather than `anywhere`: it never shrinks a flex item below its content, so amounts stay whole. */
+  :where(h1, h2, h3, h4, p, li, dt, dd, legend, label, summary, a, button) {
+    overflow-wrap: break-word;
+  }
 }
 
 /* Preset swatch: an element with data-preset shows that preset's colour */
@@ -312,8 +326,8 @@
  * ------------------------------------------------------------------------- */
 
 /*
- * The card. Pseudo-elements: ::before belongs to the theme pack (decoration:
- * corner marks, texture, inner glow); ::after belongs to the spotlight.
+ * The card. Pseudo-elements: ::before and ::after belong to the theme pack
+ * (decoration: corner marks, texture, an edge).
  */
 @utility tile {
   position: relative;
@@ -328,6 +342,30 @@
 @utility tile-tinted {
   background: color-mix(in oklab, var(--tint) var(--tint-surface), var(--surface-1));
   border-color: color-mix(in oklab, var(--tint) var(--tint-border), var(--tile-border));
+}
+
+/*
+ * A flat, solid tile: the one focal block on a screen. Set --solid (the fill) and
+ * --on-solid (its text colour) on the element; `solidPair()` in lib/color.ts picks
+ * a pair that keeps 4.5:1. Text on it stays at full strength.
+ */
+@utility tile-solid {
+  background: var(--solid);
+  border-color: var(--solid);
+  color: var(--on-solid);
+}
+
+/** Columns follow the width they're given, not a breakpoint. Set --col-min for the narrowest a cell may get. */
+@utility auto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col-min, 15rem)), 1fr));
+}
+
+/* An amount of money: never split between "Rp" and the digits. The row around it wraps instead. */
+@utility amount {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
 }
 
 /* A floating surface: sheets, menus, toasts, select popups. Radius stays with the component. */
@@ -345,56 +383,6 @@
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-  }
-}
-
-/*
- * Spotlight: a soft glow on the tile border that follows the pointer. --mx/--my
- * are set by one delegated pointermove handler (MotionRuntime), on hover devices only.
- */
-@media (hover: hover) {
-  [data-spotlight]::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    background: radial-gradient(
-      220px circle at var(--mx, 50%) var(--my, 0%),
-      color-mix(in oklab, var(--primary) 75%, transparent),
-      transparent 70%
-    );
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity var(--dur-base) var(--ease-out);
-  }
-  [data-spotlight]:hover::after {
-    opacity: 1;
-  }
-}
-
-/* A soft accent glow around a field group while anything inside has focus (fades in; opacity only). */
-@utility focus-glow {
-  position: relative;
-  isolation: isolate;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -6px;
-    z-index: -1;
-    border-radius: calc(var(--radius) + 6px);
-    background: color-mix(in oklab, var(--ring) 22%, transparent);
-    box-shadow: 0 0 22px color-mix(in oklab, var(--ring) 30%, transparent);
-    opacity: 0;
-    transition: opacity var(--dur-base) var(--ease-out);
-    pointer-events: none;
-  }
-  &:focus-within::before {
-    opacity: 1;
   }
 }
 

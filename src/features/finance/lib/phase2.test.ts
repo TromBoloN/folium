@@ -146,7 +146,13 @@ describe("safe to spend", () => {
         planned({ amount: 900_000n, occurredOn: "2026-11-26" }), // on payday: paid from the new money
       ],
     });
-    expect(result).toMatchObject({ payday: "2026-11-26", days: 10, outflows: 300_000n, perDay: 70_000n, over: null });
+    expect(result).toMatchObject({
+      payday: "2026-11-26",
+      days: 10,
+      outflows: 300_000n,
+      state: "left",
+      perDay: 70_000n,
+    });
   });
 
   it("falls back to month end without income, counts overdue and month-end bills, and ignores non-spendable income", () => {
@@ -173,7 +179,8 @@ describe("safe to spend", () => {
       spendable,
       planned: [planned({ amount: 80_000n, occurredOn: "2026-11-17" })],
     });
-    expect(over).toMatchObject({ perDay: null, over: 30_000n });
+    expect(over).toMatchObject({ state: "over", over: 30_000n });
+    expect(over).not.toHaveProperty("perDay");
     const payday = nextPayday([planned({ kind: "income", amount: 1n, occurredOn: "2026-11-16" })], "2026-11-16");
     expect(payday.date).toBe("2026-11-16");
     expect(

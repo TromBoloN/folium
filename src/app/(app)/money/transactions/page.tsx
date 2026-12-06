@@ -133,7 +133,7 @@ async function Transactions({ searchParams }: Pick<PageProps<"/money/transaction
         />
       )}
       {more && limit < MAX ? (
-        <div className="flex justify-center">
+        <div>
           <Button asChild variant="outline">
             <Link href={moreHref} scroll={false}>
               {t("Load more")}
@@ -141,7 +141,7 @@ async function Transactions({ searchParams }: Pick<PageProps<"/money/transaction
           </Button>
         </div>
       ) : more ? (
-        <p className="text-center text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-sm">
           {t("Showing the newest {n}. Narrow the filters to see older ones.", { n: MAX })}
         </p>
       ) : null}

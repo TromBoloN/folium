@@ -57,7 +57,7 @@ export function DaySummary({ past, cancelled = [], tomorrow, timeFormat }: Props
 
       {showTomorrow ? (
         <section aria-labelledby="tomorrow-classes" className="flex flex-col gap-2">
-          <h3 id="tomorrow-classes" className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+          <h3 id="tomorrow-classes" className="font-medium text-muted-foreground text-sm">
             {t("Tomorrow")}
           </h3>
           <ul className="flex flex-col gap-1.5">

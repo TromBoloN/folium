@@ -27,7 +27,7 @@ export function ChangeChip({ chip, compact = false }: { chip: Chip; compact?: bo
         chip.kind === "extra" && "border border-current border-dashed bg-transparent text-foreground",
         chip.kind === "online" && "bg-accent text-accent-foreground",
         // Full size wraps rather than being cut off in a narrow row ("Ruangan diganti · semula B1.12").
-        compact ? "min-w-0 max-w-full px-1.5 py-0 text-[0.6875rem]" : "max-w-full whitespace-normal",
+        compact && "min-w-0 px-1.5 py-0",
       )}
       title={compact ? chip.text : undefined}
     >

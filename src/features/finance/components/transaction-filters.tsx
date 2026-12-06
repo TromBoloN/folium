@@ -20,7 +20,7 @@ const BASE = "/money/transactions";
 
 // max-w-full: an option as long as an account name must not widen the page.
 const pill =
-  "h-9 max-w-full rounded-pill border border-border bg-surface-1 pl-3 pr-8 text-sm font-medium transition-colors duration-(--dur-fast) hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 data-[active=true]:border-primary data-[active=true]:bg-accent data-[active=true]:text-accent-foreground";
+  "min-h-(--hit) max-w-full rounded-lg border border-border bg-surface-1 pl-3 pr-8 text-sm font-medium transition-colors duration-(--dur-fast) hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 data-[active=true]:border-primary data-[active=true]:bg-accent data-[active=true]:text-accent-foreground";
 
 /**
  * Filters are a plain GET form first: the URL holds them (shareable, back
@@ -88,7 +88,7 @@ export function TransactionFilters({
   const prevMonth = month ? shiftMonth(month, -1) : currentMonth;
   const nextMonth = month && month < currentMonth ? shiftMonth(month, 1) : null;
   const arrow =
-    "flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95";
+    "flex size-(--hit) items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95";
 
   return (
     <div className="flex flex-col gap-3" aria-busy={pending || undefined}>
@@ -134,7 +134,7 @@ export function TransactionFilters({
                 window.clearTimeout(debounce.current);
                 debounce.current = window.setTimeout(apply, 300);
               }}
-              className="h-11 w-full rounded-pill border border-border bg-surface-1 pr-4 pl-10 text-base shadow-tile outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 sm:text-sm"
+              className="min-h-11 w-full rounded-lg border border-border bg-surface-1 pr-4 pl-10 text-base shadow-tile outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 sm:text-sm"
             />
           </div>
 
@@ -205,7 +205,7 @@ export function TransactionFilters({
             </select>
 
             <input type="hidden" name="month" value={filters.month ?? ""} />
-            <nav aria-label={t("Month")} className="flex items-center rounded-pill border border-border bg-surface-1">
+            <nav aria-label={t("Month")} className="flex items-center rounded-lg border border-border bg-surface-1">
               <Link
                 href={filtersHref(filters, { month: prevMonth })}
                 scroll={false}
@@ -243,14 +243,14 @@ export function TransactionFilters({
       </search>
 
       {chips.length > 0 ? (
-        <ul className="flex flex-wrap items-center gap-1.5" aria-label={t("Active filters")}>
+        <ul className="flex flex-wrap items-center gap-2" aria-label={t("Active filters")}>
           {chips.map((chip) => (
             <li key={chip.key}>
               <Link
                 href={filtersHref(filters, { [chip.key]: undefined })}
                 scroll={false}
                 aria-label={t("Remove filter: {name}", { name: chip.label })}
-                className="inline-flex h-8 items-center gap-1 rounded-pill bg-accent pr-2 pl-3 text-accent-foreground text-sm transition-transform duration-(--dur-fast) hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95"
+                className="inline-flex min-h-(--hit) max-w-full items-center gap-1 rounded-pill bg-accent py-1 pr-2 pl-3 text-accent-foreground text-sm transition-transform duration-(--dur-fast) hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95"
               >
                 {chip.label}
                 <X aria-hidden className="size-3.5" />
@@ -262,7 +262,7 @@ export function TransactionFilters({
               <Link
                 href={BASE}
                 scroll={false}
-                className="rounded-sm px-2 text-muted-foreground text-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
+                className="inline-flex min-h-(--hit) items-center rounded-sm px-2 text-muted-foreground text-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
               >
                 {t("Clear all")}
               </Link>

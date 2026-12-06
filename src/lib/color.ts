@@ -60,3 +60,33 @@ export function contrastRatio(a: string, b: string): number {
   const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
+
+/** The inline `--solid` / `--on-solid` values a `tile-solid` element needs for a course (or any) colour. */
+export function solidStyle(color: string): Record<"--solid" | "--on-solid", string> {
+  const { fill, text } = solidPair(color);
+  return { "--solid": fill, "--on-solid": text };
+}
+
+const NEAR_BLACK = oklchToHex(0.2, 0, 0);
+const NEAR_WHITE = oklchToHex(0.985, 0, 0);
+/** WCAG AA for normal text. */
+const MIN_TEXT_CONTRAST = 4.5;
+
+/**
+ * A solid fill and the text colour to put on it, both #rrggbb, at least 4.5:1 apart.
+ * The fill is the colour you pass in; only when neither near-black nor near-white
+ * reads on it (a mid-tone) is its lightness nudged, as little as it takes and
+ * keeping hue and chroma, so a course keeps its colour.
+ */
+export function solidPair(fill: string): { fill: string; text: string } {
+  const text = contrastRatio(NEAR_WHITE, fill) >= contrastRatio(NEAR_BLACK, fill) ? NEAR_WHITE : NEAR_BLACK;
+  if (contrastRatio(text, fill) >= MIN_TEXT_CONTRAST) return { fill, text };
+  const { l, c, h } = toOklch(fill);
+  // Away from the text: darker under white text, lighter under black text.
+  const step = text === NEAR_WHITE ? -0.01 : 0.01;
+  let nudged = fill;
+  for (let lightness = l + step; contrastRatio(text, nudged) < MIN_TEXT_CONTRAST; lightness += step) {
+    nudged = oklchToHex(lightness, c, h);
+  }
+  return { fill: nudged, text };
+}

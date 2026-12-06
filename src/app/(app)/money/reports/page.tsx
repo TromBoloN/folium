@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, BarChart3, Info, Lightbulb } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, BarChart3, Info } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -113,8 +113,9 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
   const selectedSummary = inOut[inOut.length - 1];
   const prevSummary = inOut[inOut.length - 2];
   const selectedNet = selectedSummary.income - selectedSummary.expense;
-  const comparison = compareMonths(selectedSummary.expense, prevSummary?.expense ?? 0n);
+  const comparison = compareMonths(selectedSummary.expense, prevSummary.expense);
   const rate = savingsRate(selectedSummary.income, selectedSummary.expense);
+  const yearRate = savingsRate(yearIncome, yearExpense);
 
   const weekEnd = addDays(today, 7);
   const renewing = bills.filter(
@@ -141,20 +142,6 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
 
   return (
     <div className="flex flex-col gap-6">
-      {notes.length > 0 ? (
-        <section aria-labelledby="insights-h" className="tile flex flex-col gap-2 p-5">
-          <h2 id="insights-h" className="flex items-center gap-2 font-medium">
-            <Lightbulb aria-hidden className="size-4 text-muted-foreground" />
-            {t("Worth knowing")}
-          </h2>
-          <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
-            {notes.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
       {/* Merged: selected month In/Out/Net + comparison + 12-month history in one section */}
       <section aria-labelledby="inout-h" className="tile flex flex-col gap-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -170,31 +157,35 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
           <MonthNav prevHref={prevHref} nextHref={nextHref} label={selectedLabel} />
         </div>
 
-        <dl data-slot="amount-summary" className="grid grid-cols-3 gap-3 border-border-soft border-y py-3 text-sm">
+        <dl
+          data-slot="amount-summary"
+          className="auto-grid gap-x-6 gap-y-3 border-border-soft border-y py-3 text-sm [--col-min:9rem]"
+        >
           <div>
-            <dt className="flex items-center gap-1 text-muted-foreground text-xs">
+            <dt className="flex items-center gap-1 text-muted-foreground text-sm">
               <ArrowDownLeft aria-hidden className="size-3.5 text-money-in" />
               {t("In")}
             </dt>
-            <dd className="font-display font-medium text-base text-money-in tabular-nums sm:text-xl">
+            <dd className="amount font-display font-medium text-lg text-money-in sm:text-xl">
               {formatIdr(selectedSummary.income)}
             </dd>
           </div>
           <div>
-            <dt className="flex items-center gap-1 text-muted-foreground text-xs">
+            <dt className="flex items-center gap-1 text-muted-foreground text-sm">
               <ArrowUpRight aria-hidden className="size-3.5 text-money-out" />
               {t("Out")}
             </dt>
-            <dd className="font-display font-medium text-base text-money-out tabular-nums sm:text-xl">
+            <dd className="amount font-display font-medium text-lg text-money-out sm:text-xl">
               {formatIdr(selectedSummary.expense)}
             </dd>
           </div>
           <div>
-            <dt className="text-muted-foreground text-xs">{t("Net")}</dt>
+            <dt className="text-muted-foreground text-sm">{t("Net")}</dt>
             <dd
               className={cn(
-                "font-display font-medium text-base tabular-nums sm:text-xl",
-                selectedNet < 0n ? "text-money-out" : selectedNet > 0n ? "text-money-in" : "",
+                "amount font-display font-medium text-lg sm:text-xl",
+                selectedNet < 0n && "text-money-out",
+                selectedNet > 0n && "text-money-in",
               )}
             >
               {selectedNet > 0n ? `+${formatIdr(selectedNet)}` : formatIdr(selectedNet)}
@@ -202,7 +193,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
           </div>
         </dl>
         {comparison ? (
-          <p className="text-muted-foreground text-xs">
+          <p className="text-muted-foreground text-sm">
             {comparison.direction === "same"
               ? t("Spent the same as {month}.", { month: prevLabel })
               : t(comparison.direction === "more" ? "Spent {n}% more than {month}." : "Spent {n}% less than {month}.", {
@@ -225,7 +216,10 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
                   style={{ height: `${Number((m.expense * 100n) / maxBar)}%` }}
                 />
               </div>
-              <span className="text-[0.625rem] text-muted-foreground">{monthName(m.month).slice(0, 3)}</span>
+              <span className="text-muted-foreground text-xs">
+                <span className="sm:hidden">{monthName(m.month).slice(0, 1)}</span>
+                <span className="hidden sm:inline">{monthName(m.month).slice(0, 3)}</span>
+              </span>
             </div>
           ))}
         </div>
@@ -267,14 +261,45 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
             </tbody>
           </table>
         </details>
+        <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-muted-foreground text-sm">
+          <span>{t("{year} so far", { year })}</span>
+          <span>
+            {t("In")} <span className="amount font-medium text-money-in">{short(yearIncome)}</span>
+          </span>
+          <span>
+            {t("Out")} <span className="amount font-medium text-money-out">{short(yearExpense)}</span>
+          </span>
+          {yearRate === null ? null : (
+            <span>
+              {t("Kept")} <span className="amount font-medium text-foreground">{yearRate}%</span>
+            </span>
+          )}
+          <span title={t("Transfers, adjustments and debts aren't counted.")}>
+            <Info aria-hidden className="size-4" />
+            <span className="sr-only">{t("Transfers, adjustments and debts aren't counted.")}</span>
+          </span>
+        </p>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {notes.length > 0 ? (
+        <section aria-labelledby="insights-h" className="tile flex flex-col gap-2 p-5">
+          <h2 id="insights-h" className="font-medium">
+            {t("Notes for this month")}
+          </h2>
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+            {notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <div className="flex flex-col gap-6">
         <section aria-labelledby="worth-h" className="tile flex flex-col gap-3 p-5">
           <h2 id="worth-h" className="font-medium">
             {t("Net worth")}
           </h2>
-          <p className="font-display font-medium text-2xl tabular-nums">{formatIdr(total)}</p>
+          <p className="amount font-display font-medium text-2xl">{formatIdr(total)}</p>
           <svg
             aria-hidden
             viewBox="0 0 100 40"
@@ -301,34 +326,6 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
               month: formatDate(`${months[0]}-01`, { month: "long", year: "numeric" }, intl),
             })}
           </p>
-        </section>
-
-        <section aria-labelledby="year-h" className="tile flex flex-col gap-3 p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="year-h" className="font-medium">
-              {t("{year} so far", { year })}
-            </h2>
-            <span title={t("Transfers, adjustments and debts aren't counted.")} className="text-muted-foreground">
-              <Info aria-hidden className="size-4" />
-              <span className="sr-only">{t("Transfers, adjustments and debts aren't counted.")}</span>
-            </span>
-          </div>
-          <dl className="grid grid-cols-3 gap-3 text-sm">
-            <div>
-              <dt className="text-muted-foreground text-xs">{t("In")}</dt>
-              <dd className="font-medium text-money-in tabular-nums">{short(yearIncome)}</dd>
-            </div>
-            <div>
-              <dt className="text-muted-foreground text-xs">{t("Out")}</dt>
-              <dd className="font-medium text-money-out tabular-nums">{short(yearExpense)}</dd>
-            </div>
-            <div>
-              <dt className="text-muted-foreground text-xs">{t("Kept")}</dt>
-              <dd className="font-medium tabular-nums">
-                {savingsRate(yearIncome, yearExpense) === null ? "—" : `${savingsRate(yearIncome, yearExpense)}%`}
-              </dd>
-            </div>
-          </dl>
         </section>
       </div>
 
@@ -365,7 +362,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
                     <li key={s.id}>
                       <Link
                         href={sliceHref(s, selected)}
-                        className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-2 transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
+                        className="-mx-2 flex min-h-(--hit) flex-wrap items-center gap-x-2.5 gap-y-0.5 rounded-md px-2 py-2 transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
                       >
                         <span
                           aria-hidden
@@ -373,21 +370,25 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
                           style={{ "--c": sliceColor(s) } as React.CSSProperties}
                         />
                         {s.id === UNCATEGORISED ? (
-                          <span className="flex min-w-0 flex-1 items-baseline gap-2">
+                          <span className="flex min-w-0 flex-1 basis-28 flex-wrap items-baseline gap-x-2">
                             <span className="truncate text-muted-foreground">{tl(s.name)}</span>
                             <span className="font-medium text-primary text-xs underline underline-offset-2">
                               {t("Categorise")}
                             </span>
                           </span>
                         ) : (
-                          <span className="min-w-0 flex-1 truncate">{s.id === OTHER ? tl(s.name) : s.name}</span>
+                          <span className="min-w-0 flex-1 basis-28 truncate">
+                            {s.id === OTHER ? tl(s.name) : s.name}
+                          </span>
                         )}
-                        <span className="tabular-nums">{formatIdr(s.amount)}</span>
-                        <span className="w-8 text-right text-muted-foreground text-xs tabular-nums">{s.percent}%</span>
+                        <span className="amount">{formatIdr(s.amount)}</span>
+                        <span className="min-w-8 text-right text-muted-foreground text-xs tabular-nums">
+                          {s.percent}%
+                        </span>
                         {trend ? (
                           <span
                             className={cn(
-                              "w-20 text-right text-xs tabular-nums",
+                              "min-w-20 text-right text-xs tabular-nums",
                               trend.change?.direction === "more"
                                 ? "text-money-out"
                                 : trend.change?.direction === "less"
@@ -429,7 +430,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/money/reports">, "sear
                     <span className="text-muted-foreground text-xs">
                       {t(plural(p.count, "1 time", "{n} times"), { n: p.count })}
                     </span>
-                    <span className="tabular-nums">{formatIdr(p.total)}</span>
+                    <span className="amount">{formatIdr(p.total)}</span>
                   </li>
                 ))}
               </ol>

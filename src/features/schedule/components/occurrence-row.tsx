@@ -1,6 +1,7 @@
 import { Clock, MapPin, User } from "lucide-react";
 import Link from "next/link";
 import { OverlapWarning } from "@/features/timetable/components/overlap-warning";
+import { solidStyle } from "@/lib/color";
 import { Tr } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 import type { RowItem } from "../format";
@@ -13,7 +14,7 @@ import { ChangeChips } from "./change-chips";
  * a class that's over, Attended / Missed. Past and cancelled classes are dimmed;
  * a cancelled one is struck through. The left part opens the class sheet.
  */
-export function OccurrenceRow({ item }: { item: RowItem }) {
+export function OccurrenceRow({ item, focal }: { item: RowItem; focal?: boolean }) {
   const cancelled = item.status === "cancelled";
   // Postponed (rescheduled, new date TBD): not held on this date either, but not struck through.
   const notHeld = cancelled || item.status === "postponed";
@@ -37,12 +38,17 @@ export function OccurrenceRow({ item }: { item: RowItem }) {
         className="flex min-w-0 flex-1 items-start gap-3 py-2.5 pl-4 text-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 focus-visible:ring-inset"
       >
         <span
+          style={focal ? (solidStyle(item.color) as React.CSSProperties) : undefined}
           className={cn(
-            "flex w-[6.75rem] shrink-0 flex-col pt-px font-medium tabular-nums",
+            "flex min-w-[6.75rem] shrink-0 flex-col pt-px font-medium tabular-nums",
             cancelled && "line-through",
+            // The next class on the screen: its time is the one solid block.
+            focal && "tile-solid -my-0.5 self-start rounded-lg px-2 py-1",
           )}
         >
-          {item.dateLabel ? <span className="font-normal text-muted-foreground text-xs">{item.dateLabel}</span> : null}
+          {item.dateLabel ? (
+            <span className={cn("font-normal text-xs", !focal && "text-muted-foreground")}>{item.dateLabel}</span>
+          ) : null}
           {item.timeLabel}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">

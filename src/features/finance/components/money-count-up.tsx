@@ -46,7 +46,7 @@ export function MoneyCountUp({ amount, durationMs = 700 }: { amount: string; dur
   }, [amount, durationMs]);
 
   return (
-    <span className="tabular-nums">
+    <span className="amount">
       <span ref={ref} aria-hidden>
         {text}
       </span>

@@ -34,7 +34,7 @@ export async function CourseActions({ course }: { course: Course }) {
       <details className="group relative">
         <summary
           aria-label={t("More actions")}
-          className="inline-flex h-8 cursor-pointer list-none items-center justify-center rounded-md border border-border px-2.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="inline-flex min-h-(--hit) min-w-(--hit) cursor-pointer list-none items-center justify-center rounded-md border border-border px-2.5 text-muted-foreground hover:bg-accent hover:text-foreground"
         >
           <MoreHorizontal aria-hidden className="size-4" />
         </summary>
@@ -46,7 +46,7 @@ export async function CourseActions({ course }: { course: Course }) {
             </SubmitButton>
           </ActionForm>
           <details className="group/delete">
-            <summary className="flex h-8 cursor-pointer list-none items-center gap-2 rounded-md px-3 font-medium text-destructive text-sm hover:bg-destructive/10">
+            <summary className="flex min-h-(--hit) cursor-pointer list-none items-center gap-2 rounded-md px-3 font-medium text-destructive text-sm hover:bg-destructive/10">
               <Trash2 aria-hidden className="size-4" />
               {t("Delete…")}
             </summary>

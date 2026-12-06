@@ -90,7 +90,7 @@ export function AccountBalanceInline({
 
   if (editing) {
     return (
-      <div className="relative z-10 flex items-center gap-1">
+      <div className="relative z-10 flex items-center gap-2">
         <label htmlFor={`bal-${accountId}`} className="sr-only">
           {t("Real balance for {name}", { name: accountName })}
         </label>
@@ -114,14 +114,14 @@ export function AccountBalanceInline({
               cancel();
             }
           }}
-          className="h-8 min-w-0 flex-1 rounded-md border border-ring bg-surface-0 px-2 font-display font-medium text-base tabular-nums outline-none"
+          className="min-h-(--hit) w-0 min-w-0 flex-1 rounded-md border border-ring bg-surface-0 px-2 font-display font-medium text-base tabular-nums outline-none"
         />
         <button
           type="button"
           onClick={save}
           disabled={pending}
           aria-label={t("Save balance for {name}", { name: accountName })}
-          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground disabled:opacity-60"
+          className="flex size-(--hit) shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground disabled:opacity-60"
         >
           <Check aria-hidden className="size-4" />
         </button>
@@ -130,7 +130,7 @@ export function AccountBalanceInline({
           onClick={cancel}
           disabled={pending}
           aria-label={t("Cancel")}
-          className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-surface-1 text-muted-foreground hover:text-foreground"
+          className="flex size-(--hit) shrink-0 items-center justify-center rounded-md border border-border bg-surface-1 text-muted-foreground hover:text-foreground"
         >
           <X aria-hidden className="size-4" />
         </button>
@@ -144,13 +144,11 @@ export function AccountBalanceInline({
       onClick={open}
       data-testid={`balance-${accountId}`}
       className={cn(
-        "group/bal relative z-10 -mx-1 inline-flex w-fit max-w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-left font-display font-medium text-xl leading-none transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 sm:text-2xl",
+        "group/bal relative z-10 -mx-1 inline-flex min-h-(--hit) w-fit max-w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-left font-display font-medium text-xl leading-none transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30",
         isNeg && "text-money-out",
       )}
     >
-      <span className="truncate">
-        <MoneyCountUp amount={current} />
-      </span>
+      <MoneyCountUp amount={current} />
       <Pencil
         aria-hidden
         className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/bal:opacity-100 group-focus-visible/bal:opacity-100"

@@ -76,7 +76,7 @@ export function QuickMoneyPreview({
   const state = (chip: Chip) => (STATE_TEXT[chip.state] ? t(STATE_TEXT[chip.state] as MessageKey) : "");
   return (
     <div className="flex flex-col gap-1.5">
-      <ul className="flex flex-wrap gap-1.5" aria-label={t("Understood")}>
+      <ul className="flex flex-wrap items-center gap-x-2 gap-y-1" aria-label={t("Understood")}>
         {draft.chips.map((chip) => {
           const pill = (
             <Pill
@@ -100,7 +100,7 @@ export function QuickMoneyPreview({
                       ? t("Amount missing: type one")
                       : t("Change {name}", { name: `${tl(chip.label)}${state(chip)}` })
                   }
-                  className="rounded-pill transition-transform duration-(--dur-fast) focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95"
+                  className="inline-flex min-h-(--hit) max-w-full items-center rounded-pill transition-transform duration-(--dur-fast) focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95"
                 >
                   {pill}
                 </button>

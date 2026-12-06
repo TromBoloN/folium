@@ -21,7 +21,7 @@ export function SemesterSwitch({ semesters, current }: { semesters: string[]; cu
         id="semester"
         name="semester"
         defaultValue={current}
-        className="w-auto min-w-44 font-medium"
+        className="w-auto min-w-44 max-w-full font-medium"
         onChange={(e) => router.push(`/courses?view=cards&semester=${encodeURIComponent(e.target.value)}`)}
       >
         {semesters.map((s) => (
@@ -32,7 +32,7 @@ export function SemesterSwitch({ semesters, current }: { semesters: string[]; cu
         <option value="all">{t("All semesters")}</option>
       </NativeSelect>
       <noscript>
-        <button type="submit" className="h-10 rounded-lg border border-border px-3 text-sm">
+        <button type="submit" className="min-h-(--hit) rounded-lg border border-border px-3 text-sm">
           {t("Show")}
         </button>
       </noscript>

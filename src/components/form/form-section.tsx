@@ -18,7 +18,7 @@ export function FormSection({
 }) {
   return (
     <fieldset className={cn("flex min-w-0 flex-col gap-4", className)}>
-      <legend className="mb-3 flex items-center gap-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+      <legend className="mb-3 flex items-center gap-2 font-medium text-sm">
         {Icon ? (
           <span className="flex size-6 items-center justify-center rounded-md bg-accent text-accent-foreground">
             <Icon aria-hidden className="size-3.5" />

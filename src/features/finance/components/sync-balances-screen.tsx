@@ -28,7 +28,7 @@ export async function SyncBalancesScreen({ variant }: { variant: "page" | "sheet
       <BackLink href="/money">
         <Tr k="Money" />
       </BackLink>
-      <PageHeader title="Sync balances" description="Match your accounts to your bank and wallet apps." />
+      <PageHeader title="Update balances" description="Match your accounts to your bank and wallet apps." />
       <SyncBalancesForm accounts={accounts} />
     </div>
   );

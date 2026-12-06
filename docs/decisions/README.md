@@ -15,6 +15,7 @@ Add a decision at the top of its area's file with a date, **Status**, **Decision
 
 **Finance**
 
+- [2026-12-06: Reset to Rp 0 adds silent adjustments and never deletes history](backend.md#2026-12-06-reset-to-rp-0-adds-silent-adjustments-and-never-deletes-history)
 - [2026-11-16: Bills never create tasks; tasks are for class assignments](backend.md#2026-11-16-bills-never-create-tasks-tasks-are-for-class-assignments)
 - [2026-11-16: Debts are transaction kinds, not a separate ledger](backend.md#2026-11-16-debts-are-transaction-kinds-not-a-separate-ledger)
 - [2026-11-16: Recurring rules generate planned rows lazily](backend.md#2026-11-16-recurring-rules-generate-planned-rows-lazily)
@@ -112,6 +113,7 @@ Add a decision at the top of its area's file with a date, **Status**, **Decision
 
 **Theme and motion**
 
+- [2026-12-06: Flat focal blocks, no glow, status-only pills, content-sized controls, Money 4 tabs + More](frontend.md#2026-12-06-flat-focal-blocks-no-glow-status-only-pills-content-sized-controls-money-4-tabs--more)
 - [2026-11-17: Packs style shared hooks, never layout; a separate "theme effects" setting scales atmosphere](frontend.md#2026-11-17-packs-style-shared-hooks-never-layout-a-separate-theme-effects-setting-scales-atmosphere)
 - [2026-11-17: Themes are packs: a manifest plus scoped CSS on `data-theme`, effects lazy-loaded](frontend.md#2026-11-17-themes-are-packs-a-manifest-plus-scoped-css-on-data-theme-effects-lazy-loaded)
 - [2026-11-16: A custom accent is adjusted per mode](frontend.md#2026-11-16-a-custom-accent-is-adjusted-per-mode)
@@ -157,6 +159,7 @@ Questions that need a choice before code. Each lists the options known so far.
 
 ### Also deferred (decided not to build yet)
 
+- The same stat-banner and pill rules on Tasks (its three stat tiles repeat the due filters) and Today's remaining pill buttons ([frontend.md: Flat focal blocks](frontend.md#2026-12-06-flat-focal-blocks-no-glow-status-only-pills-content-sized-controls-money-4-tabs--more) covered Money and Courses only).
 - A script CSP with nonces ([backend.md: Security headers](backend.md#2026-11-15-security-headers-in-nextconfigts)).
 - A subscribable calendar feed ([backend.md: Calendar export](backend.md#2026-11-15-calendar-export-is-a-download-not-a-feed)).
 - A semesters table ([backend.md: Semesters stay free text](backend.md#2026-11-16-semesters-stay-free-text-normalised-on-save)).

@@ -337,7 +337,7 @@ function ChangeForm(
       onClick={() => setDate(value)}
       aria-pressed={date === value}
       className={cn(
-        "rounded-pill border border-border-soft px-3 py-1 text-xs transition-colors",
+        "min-h-(--hit) rounded-lg border border-border-soft px-3 py-1.5 text-sm transition-colors",
         date === value ? "bg-foreground text-background" : "hover:bg-accent",
       )}
     >
@@ -415,13 +415,13 @@ function ChangeForm(
           id={ids.room}
           value={room}
           maxLength={80}
-          placeholder={props.usualRoom ?? "B2.05"}
+          placeholder={props.usualRoom ?? undefined}
           onChange={(e) => setRoom(e.target.value)}
           autoFocus={!move}
           className="sm:w-64"
         />
         {props.usualRoom && room !== props.usualRoom ? (
-          <p className="text-muted-foreground text-xs">{t("Usually {when}", { when: props.usualRoom ?? "" })}</p>
+          <p className="text-muted-foreground text-xs">{t("Usually {when}", { when: props.usualRoom })}</p>
         ) : null}
       </div>
 

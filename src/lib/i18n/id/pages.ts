@@ -23,6 +23,7 @@ export const pages = {
   "Edit transaction": "Ubah transaksi",
   "Extra session": "Sesi tambahan",
   "Import and export": "Impor dan ekspor",
+  "Copy to new semester": "Salin ke semester baru",
   "New semester": "Semester baru",
   "New task": "Tugas baru",
   "Reset password": "Atur ulang kata sandi",

@@ -64,7 +64,6 @@ export function WidgetFrame({
     <Tile
       as="section"
       aria-labelledby={heading}
-      spotlight
       reveal={index}
       data-widget={id}
       data-size={size}

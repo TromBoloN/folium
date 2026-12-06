@@ -37,7 +37,7 @@ export async function MoneyWidget() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col">
         <span className="text-muted-foreground text-xs">{t("Safe to spend")}</span>
-        {safe.perDay !== null ? (
+        {safe.state === "left" ? (
           <span className="font-display font-medium text-2xl tabular-nums">
             {formatIdr(safe.perDay)}
             <span className="font-normal font-sans text-muted-foreground text-sm">
@@ -46,7 +46,7 @@ export async function MoneyWidget() {
           </span>
         ) : (
           <span className="font-display font-medium text-2xl text-money-out tabular-nums">
-            {t("Over by {amount}", { amount: formatIdr(safe.over ?? 0n) })}
+            {t("Over by {amount}", { amount: formatIdr(safe.over) })}
           </span>
         )}
       </div>

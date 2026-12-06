@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { signUp, waitForContent } from "./helpers";
+import { expectNoLayoutBreaks, narrowScreen, signUp, waitForContent, waitForHydration } from "./helpers";
 
 const LIVIN = "Livin' by Mandiri";
 const card = (page: import("@playwright/test").Page) =>
@@ -11,7 +11,7 @@ test("adding an expense lowers that account's balance by exactly that amount", a
   // First visit seeds the default accounts (all at Rp 0).
   await page.goto("/money");
   await waitForContent(page);
-  await expect(card(page)).toHaveAccessibleName(/balance\s*Rp 0\s/);
+  await expect(card(page)).toHaveAccessibleName(/balance\s*Rp 0$/);
 
   await page.goto("/money/new");
   await waitForContent(page);
@@ -26,7 +26,7 @@ test("adding an expense lowers that account's balance by exactly that amount", a
 
   await expect(page).toHaveURL(/\/money$/);
   await waitForContent(page);
-  await expect(card(page)).toHaveAccessibleName(/balance\s*-Rp 32\.500\s/);
+  await expect(card(page)).toHaveAccessibleName(/balance\s*-Rp 32\.500$/);
   await expect(page.getByRole("link", { name: /GoFood/ }).first()).toBeVisible();
 });
 
@@ -71,4 +71,75 @@ test("a recurring bill can be added and marked paid, and every Money tab opens",
     await expect(page.getByRole("heading", { name: heading }).first()).toBeVisible();
     await expect(page.getByText("Something went wrong")).toHaveCount(0);
   }
+});
+
+test("every Money tab fits a 320px screen with larger text, and More opens without being clipped", async ({ page }) => {
+  await signUp(page);
+  for (const path of [
+    "/money",
+    "/money/transactions",
+    "/money/recurring",
+    "/money/budgets",
+    "/money/goals",
+    "/money/debts",
+    "/money/reports",
+  ]) {
+    await page.goto(path);
+    await narrowScreen(page);
+    await waitForContent(page);
+    await expectNoLayoutBreaks(page);
+  }
+  await page.goto("/money");
+  await narrowScreen(page);
+  await waitForContent(page);
+  await waitForHydration(page);
+  await page.locator('[data-slot="section-tabs"] summary').click();
+  const reports = page.getByRole("link", { name: "Reports" });
+  await expect(reports).toBeVisible();
+  const [panel, viewport] = [await reports.boundingBox(), page.viewportSize()];
+  expect((panel?.x ?? -1) >= 0 && (panel?.x ?? 0) + (panel?.width ?? 0) <= (viewport?.width ?? 0)).toBe(true);
+  await expectNoLayoutBreaks(page);
+  await reports.click();
+  await expect(page).toHaveURL(/\/money\/reports$/);
+  // Open a page behind More: the trigger names the page and the menu closes.
+  await expect(page.locator('[data-slot="section-tabs"] summary')).toContainText("Reports");
+  await expect(page.locator('[data-slot="section-tabs"] details')).not.toHaveAttribute("open", "");
+});
+
+test("Reset to Rp 0 zeroes the balances, Undo brings them back, and the history stays", async ({ page }) => {
+  await signUp(page);
+  await page.goto("/money/new");
+  await waitForContent(page);
+  await page.getByLabel("Amount", { exact: true }).fill("32.500");
+  await page
+    .getByRole("group", { name: "Account" })
+    .getByRole("radio", { name: new RegExp(LIVIN) })
+    .check();
+  await page.getByLabel("Payee").fill("GoFood");
+  await page.getByRole("button", { name: "Add transaction" }).click();
+  await expect(page).toHaveURL(/\/money$/);
+  await waitForContent(page);
+  await waitForHydration(page);
+  await expect(card(page)).toHaveAccessibleName(/balance\s*-Rp 32\.500$/);
+
+  const reset = page.locator("summary", { hasText: "Reset to Rp 0" });
+  const toast = page.getByRole("region", { name: "Notifications" });
+  await reset.click();
+  await page.getByRole("button", { name: "Reset 1 account" }).click();
+  await expect(toast).toContainText("Reset 1 account to Rp 0");
+  await expect(card(page)).toHaveAccessibleName(/balance\s*Rp 0$/);
+  // Nothing is left to reset, so the control goes away.
+  await expect(reset).toHaveCount(0);
+
+  await toast.getByRole("button", { name: "Undo" }).click();
+  await expect(card(page)).toHaveAccessibleName(/balance\s*-Rp 32\.500$/);
+  await expect(reset).toBeVisible();
+
+  // Reset again: the transaction itself is still in the history.
+  await reset.click();
+  await page.getByRole("button", { name: "Reset 1 account" }).click();
+  await expect(card(page)).toHaveAccessibleName(/balance\s*Rp 0$/);
+  await page.goto("/money/transactions");
+  await waitForContent(page);
+  await expect(page.getByRole("link", { name: /GoFood/ }).first()).toBeVisible();
 });

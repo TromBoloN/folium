@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { localDate, signUp, waitForContent, waitForHydration } from "./helpers";
+import { expectNoLayoutBreaks, localDate, narrowScreen, signUp, waitForContent, waitForHydration } from "./helpers";
 
 const toast = (page: Page) => page.getByRole("region", { name: "Notifications" });
 const isoWeekday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
@@ -96,4 +96,26 @@ test("the view is remembered, the timetable URL redirects, and the calendar expo
   const ics = await page.request.get("/courses/calendar.ics");
   expect(ics.headers()["content-type"]).toContain("text/calendar");
   expect(await ics.text()).toContain("SUMMARY:Physics I");
+});
+
+test("the Courses views fit a 320px screen with larger text, and a long course name stays in its card", async ({
+  page,
+}) => {
+  const tomorrow = await setUp(page);
+  await page.goto("/courses/new");
+  await page
+    .getByLabel("Name")
+    .fill("Introduction to Computational Linguistics and Natural Language Processing Seminar");
+  await page.getByRole("button", { name: "Add course" }).click();
+  await expect(page).toHaveURL(/\/courses\/[0-9a-f-]{36}$/);
+  for (const path of [
+    "/courses?view=cards",
+    `/courses?view=day&week=${tomorrow}`,
+    `/courses?view=week&week=${tomorrow}`,
+  ]) {
+    await page.goto(path);
+    await narrowScreen(page);
+    await waitForContent(page);
+    await expectNoLayoutBreaks(page);
+  }
 });

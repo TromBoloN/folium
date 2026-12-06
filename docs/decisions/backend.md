@@ -6,6 +6,7 @@ Finance, data, domain rules, settings storage, server actions, auth and security
 
 **Finance**
 
+- [2026-12-06: Reset to Rp 0 adds silent adjustments and never deletes history](#2026-12-06-reset-to-rp-0-adds-silent-adjustments-and-never-deletes-history)
 - [2026-11-16: Bills never create tasks; tasks are for class assignments](#2026-11-16-bills-never-create-tasks-tasks-are-for-class-assignments)
 - [2026-11-16: Debts are transaction kinds, not a separate ledger](#2026-11-16-debts-are-transaction-kinds-not-a-separate-ledger)
 - [2026-11-16: Recurring rules generate planned rows lazily](#2026-11-16-recurring-rules-generate-planned-rows-lazily)
@@ -80,6 +81,18 @@ Finance, data, domain rules, settings storage, server actions, auth and security
 - [2026-11-15: README screenshots live in `.github/screenshots`](#2026-11-15-readme-screenshots-live-in-githubscreenshots)
 - [2026-11-15: Allow 127.0.0.1 as a dev origin](#2026-11-15-allow-127001-as-a-dev-origin)
 - [2026-11-15: Biome replaces ESLint, Markdown excluded](#2026-11-15-biome-replaces-eslint-markdown-excluded)
+
+## 2026-12-06: Reset to Rp 0 adds silent adjustments and never deletes history
+
+**Status:** active.
+
+**Decision.** "Reset to Rp 0" (under the account cards on `/money`) calls `sync_account_balances` with a target of 0 for every account that isn't archived and isn't already at 0 (`resetItems` in `lib/reset-balances.ts`), so each one gets a single silent adjustment dated today with the note "Reset to Rp 0". No transaction is deleted, no opening balance changes, and nothing needs a migration. The action reads the accounts and balances on the server and takes no input from the client. Undo is `undoSyncedBalances` with the returned ids (the same one balance sync uses), so it removes only those adjustments. It doesn't stamp `balancesCheckedOn`: a zero isn't a balance the user checked against their bank. A confirm step comes first (a native `<details>` with a real form, so it works without JavaScript), and the control isn't drawn when every account is already at 0.
+
+**Why.** Starting a semester or month fresh should clear what the numbers say without losing what happened. Adjustments are the ledger's existing way to move a balance without moving spending, so Reports, Budgets and safe to spend history stay as they were, and running it twice is a no-op because the RPC skips accounts already at the target.
+
+**Cost.** The transaction list gets one adjustment row per account that was reset. Planned (future) rows are untouched, so safe to spend can read "over by" right after a reset if bills are coming.
+
+---
 
 ## 2026-11-22: Multi-step writes and balance-dependent money actions run in `SECURITY INVOKER` Postgres functions
 

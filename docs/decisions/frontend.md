@@ -29,6 +29,7 @@ Rendering and routing, app shell and navigation, the Today dashboard, theme and 
 
 **Theme and motion**
 
+- [2026-12-06: Flat focal blocks, no glow, status-only pills, content-sized controls, Money 4 tabs + More](#2026-12-06-flat-focal-blocks-no-glow-status-only-pills-content-sized-controls-money-4-tabs--more)
 - [2026-11-17: Packs style shared hooks, never layout; a separate "theme effects" setting scales atmosphere](#2026-11-17-packs-style-shared-hooks-never-layout-a-separate-theme-effects-setting-scales-atmosphere)
 - [2026-11-17: Themes are packs: a manifest plus scoped CSS on `data-theme`, effects lazy-loaded](#2026-11-17-themes-are-packs-a-manifest-plus-scoped-css-on-data-theme-effects-lazy-loaded)
 - [2026-11-16: Translations are gettext-style, keyed by the English text](#2026-11-16-translations-are-gettext-style-keyed-by-the-english-text)
@@ -45,6 +46,25 @@ Rendering and routing, app shell and navigation, the Today dashboard, theme and 
 - [2026-11-16: Forms share primitives and only enhance a real form](#2026-11-16-forms-share-primitives-and-only-enhance-a-real-form)
 - [2026-11-15: Settings apply instantly; the action is called directly](#2026-11-15-settings-apply-instantly-the-action-is-called-directly)
 - [2026-11-15: Forms echo submitted values back on error](#2026-11-15-forms-echo-submitted-values-back-on-error)
+
+## 2026-12-06: Flat focal blocks, no glow, status-only pills, content-sized controls, Money 4 tabs + More
+
+**Status:** active.
+
+**Decision.**
+1. **One solid block per screen, no glow.** The Money Total tile (`bg-primary`, text `--primary-foreground`) and the course with the soonest class (`tile-solid`, colours from `solidPair()` in `lib/color.ts`, tested for 4.5:1) are the only filled blocks. The default pack's drifting background glows, the pointer-following card spotlight (`[data-spotlight]`) and `focus-glow` are removed. No gradients on text, no blur. A negative Money total is the one state that isn't solid (red text on the accent fill wouldn't read).
+2. **Pills are for status.** `Pill`, change chips, removable filter chips and progress bars keep `rounded-pill`; buttons, choice chips, filter selects, inputs and icon badges are `rounded-lg`.
+3. **Controls size to their content.** `--hit` (36px with a mouse, 44px on touch) is a *minimum* height; `Button`, chips and tabs have no fixed height or `whitespace-nowrap`, so a long label (a translation, a course name) grows its box. Grids use `auto-grid` (columns follow the width, not breakpoints); headline figures use `text-figure` (fluid); amounts are `amount` (never split, the row wraps). Nothing is set under 12px, and headings are sentence case (no small capitals).
+4. **One main button per section.** Money Overview's hero "Add" is gone (the quick-add bar is the primary); the header link is "Add with details". On `/courses` the empty state owns the primary action, so the header's "Add course" isn't drawn until a course exists. Empty states are left-aligned.
+5. **Money tabs are Overview, Transactions, Recurring, Budgets plus a "More" menu** (Goals, Debts, Reports; it names the open page). The setup gear keeps Accounts, Categories and Import. The menus are native `<details>` (`ui/disclosure-menu.tsx`) placed outside the scrolling tab list, because a panel inside `overflow-x: auto` is clipped.
+6. **Stat banners cut.** Recurring leads with one number ("Still to pay this month") and keeps the other totals in a collapsed "Monthly totals"; Debts shows its two numbers as plain text; Reports drops the "year so far" tile into one line and puts the chart before the notes.
+7. **Absence stays absence.** No invented `0`, `—`, `false` or sample values for missing data: `SafeToSpend` is a `left | over` union (no `over ?? 0n`), `AccountCards` takes `{ account, series }` pairs (no `series[id] ?? []`), `StatTile` takes a number only, and the placeholder room "B2.05" is gone. Fallbacks that stay are the necessary ones: URL/DB validation, the `?semester=all` sentinel, real zero counts, `defaultValue ?? ""` for uncontrolled inputs.
+
+**Why.** The screens were busy with chrome (four stacked nav layers on Courses, three "Add" paths on Money, seven tabs that scrolled off a phone) and some text ran out of its box or sat too close to its neighbours on narrow screens, especially with longer Indonesian labels. Fixed heights and `nowrap` caused the overflow; one focal block and fewer repeated actions lets the eye land in one place.
+
+**Cost.** Buttons and chips are taller on touch screens, and `sm` buttons moved from 12px to 15px text, so dense rows wrap earlier. `--glow-a/--glow-b` and the spotlight hook are gone from the theme contract (only the default pack used them; the cyberpunk pack is unchanged). Layout guard: `expectNoLayoutBreaks` in `e2e/helpers.ts` runs the Money tabs and Courses views at 320px with 125% text.
+
+---
 
 ## 2026-11-22: Calmer defaults: 3 Today widgets, 4-zone Money Overview, neutral overdue
 

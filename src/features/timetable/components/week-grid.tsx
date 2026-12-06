@@ -40,7 +40,7 @@ export async function WeekGrid({ week, timeLabels }: { week: Week; timeLabels: s
             {d.isToday ? <span className="sr-only">{t(" (today)")}</span> : null}
             {d.breakLabel ? (
               <span
-                className="mt-1 block truncate text-[0.6875rem] text-muted-foreground"
+                className="mt-1 block truncate text-muted-foreground text-xs"
                 title={t("No classes · {name}", { name: d.breakLabel })}
               >
                 {d.breakLabel}

@@ -38,9 +38,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const SPARK_DAYS = 7;
 
 /**
- * Money Overview: 4 calm zones — Hero (Total + Safe-to-Spend + Sync/Add),
- * Accounts (7-day sparklines + inline set-balance), Needs attention (omitted
- * when quiet), and Recent transactions. Month & Spending live in Reports.
+ * Money Overview: 4 calm zones — the solid Total tile (Total + Safe-to-Spend +
+ * Update balances), Accounts (7-day sparklines + inline set-balance), Needs
+ * attention (omitted when quiet), and Recent transactions. Adding lives in the
+ * quick-add bar above. Month & Spending live in Reports.
  */
 export default function MoneyPage() {
   return (
@@ -77,21 +78,17 @@ async function HeroAndAccounts() {
     listPostedSince(addDays(today, -(SPARK_DAYS - 1))),
     loadSafeToSpend(today),
   ]);
-  const series = Object.fromEntries(
-    accounts.map((a) => [
-      a.id,
-      balanceSeries(a.id, a.balance, recent, { days: SPARK_DAYS, timeZone: preferences.timeZone, now }),
-    ]),
-  );
-  return (
-    <AccountCards
-      accounts={accounts}
-      series={series}
-      safe={stats.safe}
-      firstNegative={stats.firstNegative}
-      today={today}
-    />
-  );
+  const active = accounts
+    .filter((a) => !a.archived)
+    .map((account) => ({
+      account,
+      series: balanceSeries(account.id, account.balance, recent, {
+        days: SPARK_DAYS,
+        timeZone: preferences.timeZone,
+        now,
+      }),
+    }));
+  return <AccountCards accounts={active} safe={stats.safe} firstNegative={stats.firstNegative} today={today} />;
 }
 
 /** Bills due soon/overdue and budgets near or over limit; renders nothing when healthy. */
@@ -122,7 +119,7 @@ async function Recent() {
   await requireUser();
   await ensureFinanceDefaults();
   const [{ today }, t] = await Promise.all([moneyToday(), getT()]);
-  const [{ rows: transactions, more }, accounts, categories, any, people] = await Promise.all([
+  const [{ rows: transactions }, accounts, categories, any, people] = await Promise.all([
     listTransactions({}, 10),
     listAccounts(),
     listCategories(),
@@ -138,7 +135,7 @@ async function Recent() {
         </h2>
         {transactions.length > 0 ? (
           <Button asChild size="sm" variant="ghost">
-            <Link href="/money/transactions">{more ? t("See all") : t("Open in list")}</Link>
+            <Link href="/money/transactions">{t("All transactions")}</Link>
           </Button>
         ) : null}
       </div>

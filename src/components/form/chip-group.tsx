@@ -60,14 +60,14 @@ export function ChipGroup({
         {legend}
         {optional ? <span className="font-normal text-muted-foreground"> (optional)</span> : null}
       </legend>
-      <div className={cn("flex flex-wrap gap-1.5", compact && "grid grid-cols-7 sm:flex")}>
+      <div className={cn("flex flex-wrap gap-2", compact && "grid grid-cols-7 gap-1.5 sm:flex sm:gap-2")}>
         {options.map((o) => (
           <label
             key={o.value}
             title={o.title}
             className={cn(
-              "flex cursor-pointer select-none items-center justify-center rounded-pill border border-border bg-surface-1 font-medium text-sm transition-colors duration-(--dur-fast) hover:border-foreground/25 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/30",
-              compact ? "h-11 min-w-11 px-0 md:h-10 md:min-w-10" : "h-11 px-4 md:h-9",
+              "flex min-h-(--hit) max-w-full cursor-pointer select-none items-center justify-center rounded-lg border border-border bg-surface-1 text-center font-medium text-sm transition-colors duration-(--dur-fast) hover:border-foreground/25 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/30",
+              compact ? "min-w-(--hit) px-0" : "px-4 py-1.5",
             )}
           >
             <input

@@ -1,4 +1,4 @@
-import { Pause, Plus, Repeat } from "lucide-react";
+import { ChevronRight, Pause, Plus, Repeat } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -80,32 +80,39 @@ async function Recurring() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <dl className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">
-          {[
-            [t("Fixed per month"), fixedMonthly],
-            [t("Paid this month"), paidThisMonth],
-            [t("Still to pay this month"), remainingThisMonth],
-            [t("Next 30 days"), next30],
-          ].map(([term, value]) => (
-            <div key={String(term)} className="tile flex flex-col gap-1 p-4">
-              <dt className="text-muted-foreground text-xs">{String(term)}</dt>
-              <dd className="font-display font-medium text-lg tabular-nums">{formatIdr(value as bigint)}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <section aria-labelledby="still-to-pay-h" className="flex flex-col gap-1">
+        <h2 id="still-to-pay-h" className="text-muted-foreground text-sm">
+          {t("Still to pay this month")}
+        </h2>
+        <p className="amount font-display font-medium text-figure">{formatIdr(remainingThisMonth)}</p>
+        <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+          <span className="text-muted-foreground">{t("Next 30 days")}</span>
+          <span className="amount font-medium">{formatIdr(next30)}</span>
+        </p>
+        <details className="group mt-1">
+          <summary className="flex min-h-(--hit) w-fit cursor-pointer list-none items-center gap-1.5 rounded-md text-muted-foreground text-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30">
+            {t("Monthly totals")}
+            <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
+          </summary>
+          <dl className="grid grid-cols-[auto_auto] justify-start gap-x-6 gap-y-1 text-sm">
+            <dt className="text-muted-foreground">{t("Fixed per month")}</dt>
+            <dd className="amount font-medium">{formatIdr(fixedMonthly)}</dd>
+            <dt className="text-muted-foreground">{t("Paid this month")}</dt>
+            <dd className="amount font-medium">{formatIdr(paidThisMonth)}</dd>
+          </dl>
+        </details>
+      </section>
 
       <section aria-labelledby="templates-h" className="flex flex-col gap-2">
         <h2 id="templates-h" className="px-1 font-medium text-sm">
-          {t("Add")}
+          {t("Start from a template")}
         </h2>
         <ul className="flex flex-wrap gap-2">
           {RULE_TEMPLATES.map((tpl) => (
             <li key={tpl.key}>
               <Link
                 href={`/money/recurring/new?template=${tpl.key}`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-pill border border-border bg-surface-1 px-3 text-sm transition-colors duration-(--dur-fast) hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95"
+                className="inline-flex min-h-(--hit) items-center gap-1.5 rounded-lg border border-border bg-surface-1 px-3 py-1.5 text-sm transition-colors duration-(--dur-fast) hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95"
               >
                 <Plus aria-hidden className="size-3.5" />
                 {t(tpl.label)}
@@ -119,7 +126,7 @@ async function Recurring() {
         <EmptyState
           icon={Repeat}
           title="Nothing recurring yet"
-          description="Add kos, UKT, subscriptions and your allowance once; Folium plans them ahead so you see what's coming and what's safe to spend."
+          description="Add kos, UKT, subscriptions or your allowance once. They show up here when they're due and count toward what's safe to spend."
         >
           <Button asChild size="sm">
             <Link href="/money/recurring/new?template=kos">{t("Add your kos")}</Link>
@@ -172,8 +179,8 @@ async function Recurring() {
                       </span>
                     </div>
                     {isPaused ? <Pause aria-label={t("Paused")} className="size-4 text-muted-foreground" /> : null}
-                    <span className="font-medium text-sm tabular-nums">
-                      {r.isEstimate ? "~" : ""}
+                    <span className="amount shrink-0 font-medium text-sm">
+                      {r.isEstimate ? "~" : null}
                       {formatIdr(r.amount)}
                     </span>
                   </li>

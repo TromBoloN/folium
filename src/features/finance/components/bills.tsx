@@ -66,17 +66,19 @@ export async function BillRow({
       </div>
       <span
         className={cn(
-          "font-medium text-sm tabular-nums",
-          bill.kind === "income" ? "text-money-in" : bill.kind === "expense" ? "text-money-out" : "",
+          "amount font-medium text-sm",
+          bill.kind === "income" && "text-money-in",
+          bill.kind === "expense" && "text-money-out",
         )}
       >
-        {bill.kind === "income" ? "+" : bill.kind === "expense" ? "−" : ""}
-        {estimate ? "~" : ""}
+        {bill.kind === "income" ? "+" : null}
+        {bill.kind === "expense" ? "−" : null}
+        {estimate ? "~" : null}
         {formatIdr(bill.amount)}
         {estimate ? <span className="sr-only">{t(" (estimate)")}</span> : null}
       </span>
       {estimate && !compact ? <Pill tone="warning">{t("Estimate")}</Pill> : null}
-      <ToastForm action={markPaid} fields={{ id: bill.id }} className="flex-row items-center gap-1.5">
+      <ToastForm action={markPaid} fields={{ id: bill.id }} className="flex-row flex-wrap items-center gap-2">
         {estimate && !compact ? (
           <>
             <label htmlFor={`paid-${bill.id}`} className="sr-only">
@@ -87,7 +89,7 @@ export async function BillRow({
               name="amount"
               inputMode="decimal"
               placeholder={String(bill.amount)}
-              className="h-9 w-24 rounded-md border border-border bg-surface-1 px-2 text-sm tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
+              className="min-h-(--hit) w-[12ch] min-w-0 rounded-md border border-border bg-surface-1 px-2 text-sm tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
             />
           </>
         ) : null}

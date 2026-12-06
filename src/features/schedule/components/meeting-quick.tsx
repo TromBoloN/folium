@@ -15,7 +15,7 @@ import type { RescheduleTarget } from "./reschedule-dialog";
 type Mark = { status: AttendanceStatus; number: number | null };
 
 const chip =
-  "inline-flex h-10 items-center gap-1.5 rounded-pill border border-border bg-surface-1 px-3.5 font-medium text-foreground text-sm transition-colors hover:border-foreground/25 disabled:opacity-60";
+  "inline-flex min-h-(--hit) max-w-full items-center gap-1.5 rounded-lg border border-border bg-surface-1 px-3.5 py-1.5 font-medium text-foreground text-sm transition-colors hover:border-foreground/25 disabled:opacity-60";
 
 /** "Meeting 7 of 16", or "Meeting 5" when the course is open-ended. */
 export function useMeetingLabel() {
@@ -88,7 +88,7 @@ export function MeetingQuick({
   if (mark) {
     return (
       <p className="flex flex-wrap items-center gap-2 text-sm" aria-live="polite">
-        <span className="inline-flex h-10 items-center gap-1.5 rounded-pill bg-foreground px-3.5 font-medium text-background">
+        <span className="inline-flex min-h-(--hit) max-w-full items-center gap-1.5 rounded-lg bg-foreground px-3.5 py-1.5 font-medium text-background">
           {mark.status === "attended" ? <Check aria-hidden className="size-4" /> : <X aria-hidden className="size-4" />}
           {mark.status === "attended" ? t("Attended") : t("Skipped")}
           {mark.number !== null ? ` · ${label({ number: mark.number, total: meeting?.total ?? null })}` : null}

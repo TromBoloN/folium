@@ -9,7 +9,7 @@ import { plural } from "@/lib/i18n/core";
 import { type ImportState, importCsv } from "../actions/data";
 
 const input =
-  "h-10 rounded-md border border-border bg-surface-1 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30";
+  "min-h-(--hit) max-w-full rounded-md border border-border bg-surface-1 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30";
 
 function ColumnSelect({
   name,

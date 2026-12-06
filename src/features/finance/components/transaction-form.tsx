@@ -198,7 +198,7 @@ export function TransactionForm({
       .flatMap((p) => [p, ...categories.filter((c) => c.parentId === p.id)]);
     return (
       <div data-kinds={k}>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <div className="auto-grid gap-2 [--col-min:5.5rem]">
           {list.map((c) => {
             const isSuggested = suggested === c.id;
             const parent = c.parentId ? categories.find((p) => p.id === c.parentId) : undefined;
@@ -227,9 +227,7 @@ export function TransactionForm({
                   {c.name}
                   {parent ? <span className="sr-only">{t(" (in {name})", { name: parent.name })}</span> : null}
                 </span>
-                {isSuggested ? (
-                  <span className="font-medium text-[0.625rem] text-primary">{t("Suggested")}</span>
-                ) : null}
+                {isSuggested ? <span className="font-medium text-primary text-xs">{t("Suggested")}</span> : null}
               </label>
             );
           })}
@@ -255,12 +253,12 @@ export function TransactionForm({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="sr-only">{t("Kind")}</legend>
-        <div className="grid grid-cols-4 gap-1 rounded-xl border border-border-soft bg-muted/50 p-1">
+        <div className="auto-grid gap-1 rounded-xl border border-border-soft bg-muted/50 p-1 [--col-min:7rem]">
           {KINDS.map((k) => (
             <label
               key={k.value}
               className={cn(
-                "flex h-10 cursor-pointer select-none items-center justify-center rounded-lg border border-transparent font-medium text-muted-foreground text-sm transition-colors duration-(--dur-fast) hover:text-foreground has-checked:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/30",
+                "flex min-h-(--hit) cursor-pointer select-none items-center justify-center rounded-lg border border-transparent px-2 py-1.5 text-center font-medium text-muted-foreground text-sm transition-colors duration-(--dur-fast) hover:text-foreground has-checked:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/30",
                 k.tone,
               )}
             >
@@ -276,12 +274,12 @@ export function TransactionForm({
             </label>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-muted-foreground text-xs">{t("With a person:")}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-muted-foreground text-sm">{t("With a person:")}</span>
           {DEBT_CHOICES.map((k) => (
             <label
               key={k.value}
-              className="flex h-8 cursor-pointer select-none items-center rounded-pill border border-border bg-surface-1 px-3 text-xs transition-colors duration-(--dur-fast) hover:border-foreground/25 has-checked:border-foreground/40 has-checked:bg-muted has-checked:font-medium has-focus-visible:ring-[3px] has-focus-visible:ring-ring/30"
+              className="flex min-h-(--hit) cursor-pointer select-none items-center rounded-lg border border-border bg-surface-1 px-3 py-1.5 text-sm transition-colors duration-(--dur-fast) hover:border-foreground/25 has-checked:border-foreground/40 has-checked:bg-muted has-checked:font-medium has-focus-visible:ring-[3px] has-focus-visible:ring-ring/30"
             >
               <input
                 type="radio"
@@ -346,8 +344,8 @@ export function TransactionForm({
 
       <div data-kinds="transfer">
         <div className="flex flex-col gap-4">
-          <div className="-my-2 flex justify-center">
-            <Button type="button" variant="outline" size="sm" onClick={swap} className="rounded-pill">
+          <div className="-my-2 flex">
+            <Button type="button" variant="outline" size="sm" onClick={swap}>
               <ArrowDownUp aria-hidden />
               {t("Swap")}
             </Button>
@@ -494,7 +492,6 @@ export function TransactionForm({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-pill"
                 aria-label={t("Set date to {day}", { day: d.label.toLowerCase() })}
                 onClick={() => {
                   if (dateRef.current) dateRef.current.value = d.date;

@@ -10,6 +10,8 @@ import { markBalancesChecked } from "../../settings/actions";
 import { getSettings } from "../../settings/queries";
 import { formatIdr } from "../lib/format-idr";
 import { localDateFor } from "../lib/local-date";
+import { resetItems } from "../lib/reset-balances";
+import { listAccounts } from "../queries";
 import { accountFormSchema, realBalanceSchema, signedAmount } from "../schemas";
 
 function refresh() {
@@ -236,7 +238,32 @@ export async function setAccountBalanceInline(input: {
   return { ok: true, data: { id, balance: parsed.data.real.toString() } };
 }
 
-/** Undo for syncBalances: remove the adjustment transactions created by that sync. */
+/**
+ * Quick reset: every account to Rp 0, with the history left alone. It adds one silent
+ * adjustment per account that isn't already at 0 (`sync_account_balances` with a target of 0),
+ * so Reports and Budgets are unaffected and `undoSyncedBalances` takes them away again.
+ * It takes no input: the accounts and their balances are read here, never trusted from the client.
+ */
+export async function resetBalances(_prev: FormState): Promise<FormState> {
+  await requireUser();
+  const items = resetItems(await listAccounts());
+  if (items.length === 0) return { ok: true, result: { ids: "", count: "0" } };
+  const { preferences } = await getSettings();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("sync_account_balances", {
+    p_items: items,
+    p_occurred_on: localDateFor(new Date(), preferences.timeZone),
+  });
+  if (error) {
+    console.error("[finance] reset balances", error.code, error.message);
+    return { ok: false, error: "Couldn't reset the balances. Please try again." };
+  }
+  const ids = (data ?? []).filter((id): id is string => typeof id === "string");
+  refresh();
+  return { ok: true, result: { ids: ids.join(","), count: String(ids.length) } };
+}
+
+/** Undo for syncBalances and resetBalances: remove the adjustment transactions they created. */
 export async function undoSyncedBalances(ids: string[]): Promise<ActionResult> {
   await requireUser();
   const parsed = z.array(z.uuid()).min(1).max(100).safeParse(ids);

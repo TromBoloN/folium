@@ -203,7 +203,7 @@ export function SlotForm(props: Props) {
                 aria-pressed={live.start === time}
                 aria-label={t("Start at {time}", { time: formatTime(time, timeFormat) })}
                 className={cn(
-                  "h-9 rounded-pill border border-border px-3 text-sm tabular-nums transition-colors hover:border-foreground/25",
+                  "min-h-(--hit) rounded-lg border border-border px-3 py-1.5 text-sm tabular-nums transition-colors hover:border-foreground/25",
                   live.start === time && "border-primary bg-accent text-accent-foreground",
                 )}
               >
@@ -324,7 +324,7 @@ function WeekPreview({
             <div
               key={d.value}
               className={cn(
-                "flex min-h-16 flex-col items-center gap-1 rounded-lg px-0.5 py-1.5 text-[0.6875rem] transition-colors",
+                "flex min-h-16 flex-col items-center gap-1 rounded-lg px-0.5 py-1.5 text-xs transition-colors",
                 picked ? "bg-accent ring-1 ring-primary" : "bg-muted/60",
               )}
             >

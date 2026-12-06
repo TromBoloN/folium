@@ -20,6 +20,10 @@ function countLabel(t: T, classes: number, cancelled: number) {
  */
 export async function ByDayView({ week }: { week: Week }) {
   const { t, intl } = await getI18n();
+  // The first class still to come that is actually held: its time is the one solid block.
+  const nextId = week.days
+    .flatMap((d) => d.items)
+    .find((i) => !i.past && i.status !== "cancelled" && i.status !== "postponed")?.id;
   return (
     <ol className="flex flex-col gap-2">
       {week.days.map((d) => {
@@ -67,7 +71,7 @@ export async function ByDayView({ week }: { week: Week }) {
               <ul className="flex flex-col gap-1.5">
                 {d.items.map((item) => (
                   <li key={item.id}>
-                    <OccurrenceRow item={item} />
+                    <OccurrenceRow item={item} focal={item.id === nextId} />
                   </li>
                 ))}
               </ul>

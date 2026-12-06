@@ -5,7 +5,7 @@ import { SyncBalancesScreen } from "@/features/finance/components/sync-balances-
 
 export default function SyncBalancesSheet() {
   return (
-    <Sheet title="Sync balances">
+    <Sheet title="Update balances">
       <Suspense fallback={<FormSkeleton />}>
         <SyncBalancesScreen variant="sheet" />
       </Suspense>

@@ -23,11 +23,12 @@ export function AccountsSkeleton() {
       <span className="sr-only">
         <Tr k="Loading accounts" />
       </span>
-      <div className="flex flex-col gap-2">
-        <div className={`${bar} h-4 w-40`} />
-        <div className={`${bar} h-10 w-56 sm:h-12`} />
+      <div className="tile flex flex-col gap-2 p-4 sm:p-5">
+        <div className={`${bar} h-4 w-28`} />
+        <div className={`${bar} h-10 w-56 max-w-full`} />
+        <div className={`${bar} h-4 w-48 max-w-full`} />
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="auto-grid gap-3 [--col-min:12rem]">
         {Array.from({ length: 4 }, (_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: static placeholders
           <div key={i} className="tile flex h-40 flex-col gap-3 p-4">

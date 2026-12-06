@@ -8,7 +8,9 @@ import type { Bill } from "../queries/planning";
 import { BillRow } from "./bills";
 import { BudgetList } from "./budget-list";
 
-const head = "flex items-center justify-between gap-3";
+const head = "flex flex-wrap items-center justify-between gap-x-3 gap-y-1";
+const headLink =
+  "inline-flex min-h-(--hit) items-center text-muted-foreground text-sm hover:text-foreground hover:underline";
 
 /** Overdue and this week's bills with "Mark paid". Hidden when nothing is due. */
 export async function UpcomingBillsCard({
@@ -36,7 +38,7 @@ export async function UpcomingBillsCard({
           <CalendarClock aria-hidden className="size-4 text-muted-foreground" />
           {t("Upcoming bills")}
         </h2>
-        <Link href="/money/recurring" className="text-muted-foreground text-xs hover:text-foreground hover:underline">
+        <Link href="/money/recurring" className={headLink}>
           {t("All recurring")}
         </Link>
       </div>
@@ -64,10 +66,7 @@ export async function BudgetWatchCard({ items, month }: { items: BudgetProgress[
           <PiggyBank aria-hidden className="size-4 text-muted-foreground" />
           {t("Budgets")}
         </h2>
-        <Link
-          href={`/money/budgets?month=${month}`}
-          className="text-muted-foreground text-xs hover:text-foreground hover:underline"
-        >
+        <Link href={`/money/budgets?month=${month}`} className={headLink}>
           {t("All budgets")}
         </Link>
       </div>

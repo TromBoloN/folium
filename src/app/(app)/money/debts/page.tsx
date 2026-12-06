@@ -32,7 +32,7 @@ export default function DebtsPage() {
 }
 
 const input =
-  "h-10 rounded-md border border-border bg-surface-1 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30";
+  "min-h-(--hit) max-w-full rounded-md border border-border bg-surface-1 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30";
 
 async function Debts() {
   await requireUser();
@@ -43,8 +43,8 @@ async function Debts() {
   const owedToMe = people.reduce((s, p) => s + (p.balance > 0n ? p.balance : 0n), 0n);
   const iOwe = people.reduce((s, p) => s + (p.balance < 0n ? -p.balance : 0n), 0n);
   const shown = people.filter((p) => !p.archived || p.balance !== 0n);
-  const accountSelect = (id: string) => (
-    <select id={id} name="accountId" defaultValue={defaultAccount} className={input}>
+  const accountSelect = (id: string, className = input) => (
+    <select id={id} name="accountId" defaultValue={defaultAccount} className={className}>
       {active.map((a) => (
         <option key={a.id} value={a.id}>
           {a.name}
@@ -55,14 +55,14 @@ async function Debts() {
 
   return (
     <div className="flex flex-col gap-6">
-      <dl className="grid grid-cols-2 gap-3">
-        <div className="tile flex flex-col gap-1 p-4">
-          <dt className="text-muted-foreground text-xs">{t("Owed to you")}</dt>
-          <dd className="font-display font-medium text-money-in text-xl tabular-nums">{formatIdr(owedToMe)}</dd>
+      <dl className="flex flex-wrap gap-x-10 gap-y-3">
+        <div className="flex flex-col">
+          <dt className="text-muted-foreground text-sm">{t("Owed to you")}</dt>
+          <dd className="amount font-display font-medium text-money-in text-xl">{formatIdr(owedToMe)}</dd>
         </div>
-        <div className="tile flex flex-col gap-1 p-4">
-          <dt className="text-muted-foreground text-xs">{t("You owe")}</dt>
-          <dd className="font-display font-medium text-money-out text-xl tabular-nums">{formatIdr(iOwe)}</dd>
+        <div className="flex flex-col">
+          <dt className="text-muted-foreground text-sm">{t("You owe")}</dt>
+          <dd className="amount font-display font-medium text-money-out text-xl">{formatIdr(iOwe)}</dd>
         </div>
       </dl>
 
@@ -70,7 +70,7 @@ async function Debts() {
         <EmptyState
           icon={Users}
           title="No debts"
-          description="Lend, borrow or split a bill with friends. Lending moves real money out of an account, so balances stay right, and it never counts as spending."
+          description="Record money you lend or borrow, or split a bill with friends. Loans move real money between accounts but never count as spending."
         >
           <Button asChild size="sm">
             <Link href="/money/new?kind=lend">{t("Record a loan")}</Link>
@@ -149,8 +149,8 @@ async function Debts() {
           {t("You paid the whole bill. Your share becomes an expense; each friend's share is a loan to them.")}
         </p>
         <ToastForm action={splitBillAction} className="gap-3">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="grid gap-1.5">
+          <div className="auto-grid items-end gap-3 [--col-min:11rem]">
+            <div className="grid min-w-0 gap-1.5">
               <label htmlFor="s-amount" className="font-medium text-sm">
                 {t("Total")}
               </label>
@@ -160,26 +160,32 @@ async function Debts() {
                 inputMode="decimal"
                 required
                 placeholder={t("e.g. {example}", { example: "150k" })}
-                className={`${input} w-32`}
+                className={`${input} w-full`}
               />
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid min-w-0 gap-1.5">
               <label htmlFor="s-payee" className="font-medium text-sm">
                 {t("What")}
               </label>
-              <input id="s-payee" name="payee" maxLength={120} placeholder={t("e.g. Pizza night")} className={input} />
+              <input
+                id="s-payee"
+                name="payee"
+                maxLength={120}
+                placeholder={t("e.g. Pizza night")}
+                className={`${input} w-full`}
+              />
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid min-w-0 gap-1.5">
               <label htmlFor="s-account" className="font-medium text-sm">
                 {t("Paid from")}
               </label>
-              {accountSelect("s-account")}
+              {accountSelect("s-account", `${input} w-full`)}
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid min-w-0 gap-1.5">
               <label htmlFor="s-category" className="font-medium text-sm">
                 {t("Your share's category")}
               </label>
-              <select id="s-category" name="categoryId" className={input}>
+              <select id="s-category" name="categoryId" className={`${input} w-full`}>
                 <option value="">{t("No category")}</option>
                 {categories
                   .filter((c) => c.kind === "expense" && !c.archived)
@@ -202,7 +208,7 @@ async function Debts() {
               required
               placeholder={t("Names, separated by commas: Budi, Sari")}
               aria-describedby="s-names-hint"
-              className={input}
+              className={`${input} w-full`}
             />
             <datalist id="people-list">
               {people

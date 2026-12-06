@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { activeTabHref, isMoneyManagePath, isUnder, MONEY_TABS, SCHOOL_PATHS, SCHOOL_TABS } from "./sections";
+import {
+  activeTabHref,
+  isMoneyManagePath,
+  isUnder,
+  MONEY_MORE_TABS,
+  MONEY_TABS,
+  SCHOOL_PATHS,
+  SCHOOL_TABS,
+} from "./sections";
 
 describe("isUnder", () => {
   it("matches the prefix, nested routes and trailing slashes", () => {
@@ -40,6 +48,18 @@ describe("Money", () => {
     expect(activeTabHref("/money/recurring/new", MONEY_TABS)).toBe("/money/recurring");
     expect(activeTabHref("/money/accounts", MONEY_TABS)).toBeNull();
     expect(activeTabHref("/money/transactions-old", MONEY_TABS)).toBeNull();
+  });
+  it("keeps Goals, Debts and Reports behind More, not in the tab bar", () => {
+    expect(MONEY_TABS.map((t) => t.href)).toEqual([
+      "/money",
+      "/money/transactions",
+      "/money/recurring",
+      "/money/budgets",
+    ]);
+    expect(activeTabHref("/money/goals", MONEY_TABS)).toBeNull();
+    expect(activeTabHref("/money/reports", MONEY_MORE_TABS)).toBe("/money/reports");
+    expect(activeTabHref("/money/debts/anything", MONEY_MORE_TABS)).toBe("/money/debts");
+    expect(activeTabHref("/money/transactions", MONEY_MORE_TABS)).toBeNull();
   });
   it("knows the Manage pages", () => {
     expect(isMoneyManagePath("/money/categories/1")).toBe(true);

@@ -35,7 +35,7 @@ export default function BudgetsPage({ searchParams }: PageProps<"/money/budgets"
 }
 
 const input =
-  "h-10 rounded-md border border-border bg-surface-1 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30";
+  "min-h-(--hit) max-w-full rounded-md border border-border bg-surface-1 px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30";
 
 async function Budgets({ searchParams }: Pick<PageProps<"/money/budgets">, "searchParams">) {
   await requireUser();
@@ -150,7 +150,7 @@ async function Budgets({ searchParams }: Pick<PageProps<"/money/budgets">, "sear
                 className={`${input} w-36`}
               />
             </div>
-            <label className="flex h-10 items-center gap-2 text-sm">
+            <label className="flex min-h-(--hit) items-center gap-2 text-sm">
               <input type="checkbox" name="rollover" className="size-4 accent-primary" />
               {t("Carry the rest over")}
             </label>

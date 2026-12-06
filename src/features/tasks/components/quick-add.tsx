@@ -47,7 +47,7 @@ export function QuickAdd({ courseId, courseName }: { courseId?: string; courseNa
   return (
     <form action={action} className="flex flex-col gap-1.5">
       {courseId ? <input type="hidden" name="courseId" value={courseId} /> : null}
-      <div className="focus-glow flex gap-2">
+      <div className="flex gap-2">
         <Input
           name="title"
           value={text}

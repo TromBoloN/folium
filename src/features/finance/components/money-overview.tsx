@@ -1,8 +1,9 @@
-import { AlertTriangle, ChevronLeft, ChevronRight, Plus, RefreshCw } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Tile } from "@/components/ui/tile";
 import { formatDate } from "@/lib/dates";
+import { plural } from "@/lib/i18n/core";
 import { getI18n, getT } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 import type { SeriesPoint } from "../lib/balance-series";
@@ -13,6 +14,7 @@ import { ACCOUNT_TYPE_LABELS } from "../schemas";
 import { AccountBalanceInline } from "./account-balance-inline";
 import { MoneyCountUp } from "./money-count-up";
 import { accountGlyph, IconBadge } from "./money-icon";
+import { ResetBalances } from "./reset-balances";
 
 /** A tiny line of day-end balances. Decorative. */
 function Sparkline({ points }: { points: SeriesPoint[] }) {
@@ -68,56 +70,74 @@ function Sparkline({ points }: { points: SeriesPoint[] }) {
   );
 }
 
-/** Hero (Total + Safe-to-Spend/day + Sync/Add) and Account cards (name, inline balance, sparkline). */
+/** An active account with its day-end balances for the sparkline. */
+export type AccountWithSeries = { account: Account; series: SeriesPoint[] };
+
+/**
+ * The one focal block of Money: a solid Total tile (total, what's safe to spend, update balances),
+ * then an account card each (name, inline balance, sparkline). A negative total is the one state
+ * that isn't solid: red text on the accent fill wouldn't read, so the tile goes plain.
+ */
 export async function AccountCards({
   accounts,
-  series,
   safe,
   firstNegative,
   today,
 }: {
-  accounts: Account[];
-  series: Record<string, SeriesPoint[]>;
-  safe?: SafeToSpend;
-  firstNegative?: string | null;
-  today?: string;
+  accounts: AccountWithSeries[];
+  safe: SafeToSpend;
+  firstNegative: string | null;
+  today: string;
 }) {
   const { t, intl } = await getI18n();
-  const active = accounts.filter((a) => !a.archived);
-  const total = active.reduce((sum, a) => sum + a.balance, 0n);
+  const total = accounts.reduce((sum, { account }) => sum + account.balance, 0n);
+  const overdrawn = total < 0n;
+  const notAtZero = accounts.filter(({ account }) => account.balance !== 0n).length;
   return (
     <section aria-labelledby="accounts-h" className="flex flex-col gap-4">
-      <div className="tile reveal flex flex-col gap-3 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">
-        <div className="flex flex-col gap-1.5">
-          <h2 id="accounts-h" className="text-muted-foreground text-xs">
-            {t("Total")}
+      <div
+        style={
+          overdrawn
+            ? undefined
+            : ({ "--solid": "var(--primary)", "--on-solid": "var(--primary-foreground)" } as React.CSSProperties)
+        }
+        className={cn(
+          "tile reveal flex flex-wrap items-end justify-between gap-x-6 gap-y-4 p-4 sm:p-5",
+          !overdrawn && "tile-solid",
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <h2 id="accounts-h" className={cn("font-medium text-sm", overdrawn && "text-muted-foreground")}>
+            {t("Total balance")}
           </h2>
           <p
             data-slot="amount-total"
-            className={cn(
-              "font-display font-medium text-3xl leading-none tracking-tight sm:text-4xl",
-              total < 0n && "text-money-out",
-            )}
+            className={cn("amount font-display font-medium text-figure tracking-tight", overdrawn && "text-money-out")}
           >
             <MoneyCountUp amount={total.toString()} durationMs={900} />
           </p>
-          {safe ? (
-            <p className="text-muted-foreground text-xs tabular-nums">
-              {safe.perDay !== null ? (
-                <>
-                  <span className="font-medium text-foreground">{formatIdr(safe.perDay)}</span>
-                  {t("/day · {days}d", { days: safe.days })}
-                </>
-              ) : (
-                <span className="font-medium text-money-out">
-                  {t("Over by {amount}", { amount: formatIdr(safe.over ?? 0n) })}
+          <p className="flex flex-wrap items-baseline gap-x-1.5 text-sm">
+            <span>{t("Safe to spend")}</span>
+            {safe.state === "left" ? (
+              <>
+                <span className="amount font-semibold">{formatIdr(safe.perDay)}</span>
+                <span>
+                  {t(plural(safe.days, "a day for {days} day", "a day for {days} days"), { days: safe.days })}
                 </span>
-              )}
-            </p>
-          ) : null}
+              </>
+            ) : (
+              <span className={cn("flex items-center gap-1.5 font-semibold", overdrawn && "text-money-out")}>
+                <AlertTriangle aria-hidden className="size-3.5 shrink-0" />
+                {t("Over by {amount}", { amount: formatIdr(safe.over) })}
+              </span>
+            )}
+          </p>
           {firstNegative ? (
-            <p role="note" className="flex items-center gap-1.5 font-medium text-money-out text-xs">
-              <AlertTriangle aria-hidden className="size-3.5 shrink-0" />
+            <p
+              role="note"
+              className={cn("flex items-start gap-1.5 font-medium text-sm", overdrawn && "text-money-out")}
+            >
+              <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
               {firstNegative === today
                 ? t("Planned bills already take you below zero.")
                 : t("Below zero on {date} if nothing changes.", {
@@ -126,37 +146,21 @@ export async function AccountCards({
             </p>
           ) : null}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild size="sm" variant="outline">
-            <Link href="/money/sync">
-              <RefreshCw aria-hidden className="size-3.5" />
-              {t("Sync balances")}
-            </Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link href="/money/new">
-              <Plus aria-hidden className="size-4" />
-              {t("Add")}
-            </Link>
-          </Button>
-          <Link
-            href="/money/accounts"
-            className="rounded-md px-2 py-1.5 text-muted-foreground text-xs underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
-          >
-            {t("Manage accounts")}
+        <Button asChild size="sm" variant="outline" className="text-foreground">
+          <Link href="/money/sync">
+            <RefreshCw aria-hidden className="size-3.5" />
+            {t("Update balances")}
           </Link>
-        </div>
+        </Button>
       </div>
 
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {active.map((a, i) => {
-          const points = series[a.id] ?? [];
+      <ul className="auto-grid gap-3 [--col-min:12rem]">
+        {accounts.map(({ account: a, series }, i) => {
           const negative = a.balance < 0n;
           return (
             <li key={a.id}>
               <Tile
                 reveal={i + 1}
-                spotlight
                 className={cn(
                   "relative flex h-full flex-col gap-2 overflow-hidden p-4 pl-5 transition-transform duration-(--dur-fast) hover:-translate-y-0.5",
                   negative && "ring-1 ring-money-out/40",
@@ -185,12 +189,13 @@ export async function AccountCards({
                   negative={negative}
                 />
                 {negative ? <span className="font-medium text-money-out text-xs">{t("Overdrawn")}</span> : null}
-                <Sparkline points={points} />
+                <Sparkline points={series} />
               </Tile>
             </li>
           );
         })}
       </ul>
+      {notAtZero > 0 ? <ResetBalances count={notAtZero} /> : null}
     </section>
   );
 }
@@ -207,7 +212,7 @@ export async function MonthNav({
 }) {
   const t = await getT();
   const base =
-    "flex size-9 items-center justify-center rounded-full border border-border-soft text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95";
+    "flex size-(--hit) items-center justify-center rounded-full border border-border-soft text-muted-foreground transition-colors duration-(--dur-fast) hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95";
   return (
     <nav aria-label={t("Month: {label}", { label })} className="flex items-center gap-1">
       <Link href={prevHref} className={base} aria-label={t("Previous month")} scroll={false}>

@@ -174,7 +174,7 @@ export function QuickAddBar({ context }: { context: QuickMoneyContext }) {
           disabled={pending}
           aria-disabled={!money.canSave || undefined}
           className={cn(
-            "flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 font-medium text-primary-foreground text-sm transition-[opacity,transform] duration-(--dur-fast) active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30",
+            "flex min-h-(--hit) shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 font-medium text-primary-foreground text-sm transition-[opacity,transform] duration-(--dur-fast) active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30",
             !money.canSave && text && "opacity-60",
           )}
         >
@@ -214,7 +214,7 @@ export function QuickAddBar({ context }: { context: QuickMoneyContext }) {
               key={item.id}
               type="button"
               onClick={() => choose(picking, item, options)}
-              className="h-9 rounded-pill border border-border bg-surface-1 px-3 text-sm transition-colors duration-(--dur-fast) hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95"
+              className="min-h-(--hit) max-w-full rounded-lg border border-border bg-surface-1 px-3 py-1.5 text-left text-sm transition-colors duration-(--dur-fast) hover:border-foreground/25 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 active:scale-95"
             >
               {item.name}
             </button>
@@ -234,7 +234,7 @@ export function QuickAddBar({ context }: { context: QuickMoneyContext }) {
 /** Example lines (empty state): links that prefill the bar, or with JavaScript fill it in place. */
 export function QuickExamples() {
   return (
-    <ul className="flex flex-wrap justify-center gap-2">
+    <ul className="flex flex-wrap gap-2">
       {QUICK_EXAMPLES.slice(0, 3).map((line) => (
         <li key={line}>
           <a
@@ -244,7 +244,7 @@ export function QuickExamples() {
               window.dispatchEvent(new CustomEvent(QUICK_ADD_PREFILL, { detail: line }));
               window.scrollTo({ top: 0, behavior: motionLevel() === "full" ? "smooth" : "auto" });
             }}
-            className="inline-flex h-9 items-center rounded-pill border border-border border-dashed bg-surface-1 px-3 font-mono text-xs transition-colors duration-(--dur-fast) hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
+            className="inline-flex min-h-(--hit) max-w-full items-center rounded-lg border border-border border-dashed bg-surface-1 px-3 py-1.5 font-mono text-xs transition-colors duration-(--dur-fast) hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30"
           >
             {line}
           </a>

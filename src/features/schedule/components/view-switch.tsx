@@ -16,37 +16,38 @@ const VIEWS: { value: CoursesView; label: MessageKey; icon: typeof LayoutGrid }[
 
 /**
  * Cards · By day · Week. The choice is in the URL (?view=, so a link opens the
- * same view) and remembered for next time.
+ * same view) and remembered for next time. A quiet segmented control: equal
+ * columns that share the width they're given, with the icon above the label
+ * when there isn't room for both side by side (it never leaves its box).
  */
 export function ViewSwitch({ current, week }: { current: CoursesView; week?: string }) {
   const t = useT();
   return (
-    <nav
-      aria-label={t("View")}
-      className="flex w-fit max-w-full gap-1 rounded-pill border border-border-soft bg-surface-1 p-1 shadow-tile"
-    >
-      {VIEWS.map((v) => {
-        const active = v.value === current;
-        const params = new URLSearchParams({ view: v.value });
-        if (week && v.value !== "cards") params.set("week", week);
-        return (
-          <Link
-            key={v.value}
-            href={`/courses?${params}`}
-            aria-current={active ? "page" : undefined}
-            onClick={() => {
-              if (!active) void rememberCoursesView(v.value);
-            }}
-            className={cn(
-              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill px-3.5 py-1.5 font-medium text-sm transition-colors duration-(--dur-fast)",
-              active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-accent hover:text-foreground",
-            )}
-          >
-            <v.icon aria-hidden className="size-4" />
-            {t(v.label)}
-          </Link>
-        );
-      })}
+    <nav aria-label={t("View")} className="@container w-full max-w-sm">
+      <div className="grid grid-cols-3 gap-0.5 rounded-lg bg-muted p-0.5">
+        {VIEWS.map((v) => {
+          const active = v.value === current;
+          const params = new URLSearchParams({ view: v.value });
+          if (week && v.value !== "cards") params.set("week", week);
+          return (
+            <Link
+              key={v.value}
+              href={`/courses?${params}`}
+              aria-current={active ? "page" : undefined}
+              onClick={() => {
+                if (!active) void rememberCoursesView(v.value);
+              }}
+              className={cn(
+                "flex min-h-(--hit) min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1.5 text-center font-medium text-sm transition-colors duration-(--dur-fast) focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 @min-[20rem]:flex-row @min-[20rem]:gap-1.5",
+                active ? "bg-surface-1 text-foreground shadow-tile" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <v.icon aria-hidden className="size-4 shrink-0" />
+              <span className="min-w-0 text-balance">{t(v.label)}</span>
+            </Link>
+          );
+        })}
+      </div>
     </nav>
   );
 }

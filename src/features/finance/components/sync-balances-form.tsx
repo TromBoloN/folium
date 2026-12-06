@@ -168,7 +168,7 @@ export function SyncBalancesForm({ accounts }: { accounts: SyncAccountItem[] }) 
                             defaultValue={submitted?.[noteName] ?? ""}
                             maxLength={200}
                             placeholder={t("Optional note")}
-                            className="h-8 text-xs"
+                            className="min-h-(--hit) text-sm"
                           />
                         </div>
                       </details>

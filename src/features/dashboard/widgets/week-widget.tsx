@@ -69,7 +69,7 @@ export async function WeekWidget() {
                     />
                   ))}
                   {d.classes.length > MAX_DOTS ? (
-                    <span className="text-[0.625rem] leading-2">+{d.classes.length - MAX_DOTS}</span>
+                    <span className="text-xs leading-none">+{d.classes.length - MAX_DOTS}</span>
                   ) : null}
                 </span>
                 <span aria-hidden className="mt-auto flex h-5 items-end gap-0.5">

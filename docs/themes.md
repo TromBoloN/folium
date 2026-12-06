@@ -105,7 +105,7 @@ export const cyberpunkTheme = {
   --primary-foreground: oklch(0.13 0.03 300);
   --border: oklch(0.4 0.12 320);
   --ring: oklch(0.85 0.15 195);
-  /* …accent, secondary, muted, sidebar, glow: see the token table */
+  /* …accent, secondary, muted, sidebar: see the token table */
 
   /* Shape */
   --radius: 0.25rem;
@@ -230,7 +230,6 @@ The default palette is computed from two numbers, `--hue` and `--chroma` (set by
 | `--ring` | Focus rings | accent |
 | `--sidebar`, `--sidebar-foreground`, `--sidebar-border`, `--sidebar-active`, `--sidebar-active-foreground` | Desktop sidebar and its active item | translucent paper |
 | `--shadow-color`, `--highlight` | Ingredients of the shadows below | |
-| `--glow-a`, `--glow-b` | Default pack's background glows (free to reuse) | accent-tinted |
 | `--grain-opacity` | Default pack's grain strength (set by mode) | 0.035 / 0.05 |
 | `--load-1` … `--load-4` | Week strip load shading | `--primary` mixed into `--surface-1` |
 | `--paper-0..2` | Light-mode paper bases (default palette only) | |
@@ -244,7 +243,7 @@ The default palette is computed from two numbers, `--hue` and `--chroma` (set by
 | `--tile-border` | Card border colour | `var(--border-soft)` |
 | `--tile-border-width` | Card border width | `1px` |
 | `--tile-shadow` | Card shadow | `var(--shadow-tile)` |
-| `--tile-clip` | Card `clip-path` (cut corners). Clips shadow and spotlight too. | `none` |
+| `--tile-clip` | Card `clip-path` (cut corners). Clips the shadow too. | `none` |
 | `--tint-surface`, `--tint-border` | How strongly a course colour tints a card (`.tile-tinted`) | `13%`, `28%` |
 | `--panel-bg` | Sheets, menus, toasts, command palette, select popups | `var(--popover)` |
 | `--panel-border` | Their border colour | `var(--border-soft)` |
@@ -258,9 +257,11 @@ The default palette is computed from two numbers, `--hue` and `--chroma` (set by
 |---|---|---|
 | `--radius` | Base radius. `rounded-xs/sm/md/lg/xl/2xl/3xl` are computed from it (−8, −4, −2, 0, +4, +6, +14 px, never below 0), and bare `rounded` uses it directly. | `0.625rem` |
 | `--tile-radius` | Cards (`.tile`, `rounded-tile`: sheets, dialogs) | `1rem` |
-| `--pill-radius` | Pill shapes (`rounded-pill`): chips, pills, filter selects, segmented controls, progress bars | `9999px` |
+| `--pill-radius` | Pill shapes (`rounded-pill`): read-only status labels (`Pill`, change chips), removable filter chips, progress bars | `9999px` |
 
 `rounded-full` is reserved for **true circles** (dots, avatars, swatches, the add button) and doesn't change with themes. Set `--pill-radius: 0` for a sharp-edged theme.
+
+**Pills are for status only.** Buttons, choice chips, filter selects, inputs and icon badges use `rounded-lg` (`--radius`), so they read as things you can press and stay rectangular under a pack that rounds pills. A pack that wants round chips can still set `--radius`.
 
 ### 4.4 Fonts
 
@@ -279,6 +280,19 @@ The default palette is computed from two numbers, `--hue` and `--chroma` (set by
 | `--rise` | How far entering content travels (`reveal`). "Subtle" motion sets it to 0. | `10px` |
 | `--stagger` | Delay between items in a staggered entrance | `40ms` |
 
+### 4.5b Sizing and wrapping (shared, not per pack)
+
+These live in `globals.css` so every screen shares them. A pack shouldn't override them (the linter blocks layout properties anyway); they're listed so a pack's decoration doesn't fight them.
+
+| Name | What it does |
+|---|---|
+| `--hit` | The smallest height of anything tappable (buttons, chips, tabs, inputs): `2.25rem` with a mouse, `2.75rem` on touch screens. Components use `min-h-(--hit)`, never a fixed `h-*`, so a long label grows its button instead of leaving it. |
+| `auto-grid` | Columns follow the width they're given, not a breakpoint. Set `--col-min` for the narrowest a cell may get (`auto-grid [--col-min:12rem]`). |
+| `amount` | An amount of money never splits between "Rp" and the digits; the row around it wraps. |
+| `text-figure` | Headline figures (a total) scale with the width, so a large amount never overflows. |
+| Base wrapping | A long unbroken word (a course name, a payee, an email) wraps inside its box (`overflow-wrap: break-word`). |
+| Text floor | Nothing is set below 12px (`text-xs`). Labels are sentence case, not small capitals. |
+
 ### 4.6 Not tokens (on purpose)
 
 - **Course colours and money account/category colours** are user data (`--tint`, `--course`, `--c`, set inline). A pack can't change them, but it controls how strongly they're mixed (`--tint-surface`, `--tint-border`) and the surfaces they sit on.
@@ -291,9 +305,10 @@ Tokens cover most of a look. When a pack needs more (a decoration, a different h
 
 | Part | Hook | Notes |
 |---|---|---|
-| Cards | `.tile` (also `<Tile>`, `<Card>`, empty states, stat tiles, every bento widget) | `::before` is **yours** (decoration layer; its animations pause with subtle motion and hidden tabs). `::after` belongs to the spotlight. `position: relative` is already set. |
+| Cards | `.tile` (also `<Tile>`, `<Card>`, empty states, stat tiles, every bento widget) | `::before` is **yours** (decoration layer; its animations pause with subtle motion and hidden tabs). `::after` is yours too. `position: relative` is already set. |
 | Course-tinted cards | `.tile-tinted` | Uses `--tint` (the course colour). |
-| Spotlight | `[data-spotlight]::after` | Glow that follows the pointer on hover devices. Uses `--primary`. |
+| Solid tile | `.tile-solid` (with `--solid` and `--on-solid` set inline) | The one focal block on a screen: a flat fill (the Money total in `--primary`; the soonest course in its own colour, from `solidPair()` in `lib/color.ts`, which keeps 4.5:1 between fill and text). Text on it is full strength, never muted. Draw a pack's own edge on `::before`/`::after`. |
+| Empty states | `.tile` with `border-dashed`, a `leaf-veins` icon plate and the copy side by side | Left-aligned; the icon plate is `rounded-lg`. |
 | Floating surfaces | `.panel` | Sheets, menus, toasts, command palette, dialogs. `::before` is **yours**: base CSS makes it `absolute; inset: 0; z-index: -1; pointer-events: none` inside an isolated panel, so it paints over the panel background and under its content. It's `content: none` until you set `content`. |
 | Sheets | `[data-slot="sheet"]` | Bottom sheet on phones, side sheet from `md`. Also has `.panel`. |
 | Toasts | `[data-slot="toast"]`, `[data-tone="default\|error"]` | Has `toast-in` as its entrance; a pack may replace the animation. |
@@ -580,7 +595,7 @@ Animations on `.tile::before` pause automatically under "subtle" motion and in a
 | Contrast failure | Adjust oklch lightness (the first number): text ≥ 0.9 on surfaces ≤ 0.25 in dark mode is a safe start. |
 | Animation runs with motion off | It can't: `globals.css` removes all animations. If something still moves, it's a JavaScript loop; remove it. |
 | Animation keeps running in a hidden tab | Add the `loop` class (or put it on `.ambient::before`/`::after` or `.tile::before`, which pause automatically). |
-| Cut-corner cards lost their spotlight glow | Expected: `clip-path` clips `::after`. Draw your own edge on `::before`. |
+| A cut-corner card's `::after` edge is clipped | Expected: `clip-path` clips pseudo-elements at the corners. Draw your own edge on `::before`, inside the cut. |
 | A layout changed under my theme | A part rule set a layout property, or out-specified a utility. Only set visual properties (section 13). |
 | A font flashes in late | `display: "swap"` with `preload: false` is intended. Keep fallbacks in the stack with similar width. |
 | `typecheck` error on `label` | Add the English label and description as keys in `src/lib/i18n/id/themes.ts`. |
@@ -591,7 +606,7 @@ Animations on `.tile::before` pause automatically under "subtle" motion and in a
 |---|---|
 | Base tokens, utilities (`.tile`, `.panel`, `.ambient`, `.loop`), motion rules | `src/app/globals.css` |
 | Pack stylesheets index | `src/features/themes/packs/index.css` |
-| Reference pack (today's look: glows and grain) | `src/features/themes/packs/default/` |
+| Reference pack (today's look: a flat page with a faint grain) | `src/features/themes/packs/default/` |
 | A full pack: per-area styling, feedback, lazy `effects.css`, SVG assets | `src/features/themes/packs/cyberpunk/` (Night City), `public/themes/cyberpunk/` |
 | `<main data-area>` | `src/components/app-shell/area-main.tsx`, `page-area.ts` |
 | Title effect layer | `src/components/title-fx.tsx` |

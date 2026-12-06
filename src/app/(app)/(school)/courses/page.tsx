@@ -38,26 +38,33 @@ export default function CoursesPage({ searchParams }: PageProps<"/courses">) {
       <PageHeader
         title="Courses"
         action={
-          <div className="flex items-center gap-2">
-            <Button asChild size="sm" variant="outline">
-              <Link href="/courses/rollover">
-                <CalendarRange aria-hidden />
-                <Tr k="New semester" />
-              </Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/courses/new">
-                <Plus aria-hidden />
-                <Tr k="Add course" />
-              </Link>
-            </Button>
-          </div>
+          <Suspense>
+            <AddCourse />
+          </Suspense>
         }
       />
       <Suspense fallback={<ListSkeleton label="Loading courses" />}>
         <Courses searchParams={searchParams} />
       </Suspense>
     </>
+  );
+}
+
+/**
+ * The page's one primary button. With no courses yet the empty state below owns the
+ * primary action ("Add your first course"), so this one isn't drawn.
+ */
+async function AddCourse() {
+  await requireUser();
+  const courses = await listCourses();
+  if (courses.length === 0) return null;
+  return (
+    <Button asChild size="sm">
+      <Link href="/courses/new">
+        <Plus aria-hidden />
+        <Tr k="Add course" />
+      </Link>
+    </Button>
   );
 }
 
@@ -77,20 +84,17 @@ async function Courses({ searchParams }: Pick<PageProps<"/courses">, "searchPara
 
   if (courses.length === 0) {
     return (
-      <div className="flex flex-col gap-5">
-        {switcher}
-        <EmptyState
-          icon={BookOpen}
-          title="No courses yet"
-          description="Add your courses for this semester, then give each one its weekly class times."
-        >
-          <Button asChild size="sm">
-            <Link href="/courses/new">
-              <Tr k="Add your first course" />
-            </Link>
-          </Button>
-        </EmptyState>
-      </div>
+      <EmptyState
+        icon={BookOpen}
+        title="No courses yet"
+        description="Add your courses for this semester, then give each one its weekly class times."
+      >
+        <Button asChild size="sm">
+          <Link href="/courses/new">
+            <Tr k="Add your first course" />
+          </Link>
+        </Button>
+      </EmptyState>
     );
   }
 
@@ -104,9 +108,17 @@ async function Courses({ searchParams }: Pick<PageProps<"/courses">, "searchPara
     const stats = await cardStats(today, nowMinute, preferences);
     return (
       <div className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {switcher}
-          {semesters.length > 0 ? <SemesterSwitch semesters={semesters} current={semester} /> : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {semesters.length > 0 ? <SemesterSwitch semesters={semesters} current={semester} /> : null}
+            <Button asChild size="sm" variant="ghost">
+              <Link href="/courses/rollover">
+                <CalendarRange aria-hidden />
+                <Tr k="Copy to new semester" />
+              </Link>
+            </Button>
+          </div>
         </div>
         {shown.length > 0 ? (
           <CourseList courses={shown} stats={stats} />
@@ -178,6 +190,7 @@ async function cardStats(
   const schedule = buildSchedule(input, range);
   const changes = changesByCourse(schedule.filter((o) => o.date <= thisWeek.to));
   const now = { date: today, minute: nowMinute };
+  const soonest = nextOccurrence(schedule, now);
   const stats: Record<string, CourseCardStats> = {};
   for (const course of courses) {
     const next = nextOccurrence(schedule, now, course.id);
@@ -190,6 +203,7 @@ async function cardStats(
             chips: occurrenceChips(next, preferences.timeFormat, i18n),
           }
         : null,
+      isNext: soonest?.courseId === course.id,
       changesThisWeek: changes.get(course.id) ?? 0,
       meeting: progress ? { next: progress.next, total: progress.total, finished: progress.finished } : null,
       skipsLeft: progress && course.kind === "campus" ? skipsLeft(progress, preferences.attendanceTarget) : null,

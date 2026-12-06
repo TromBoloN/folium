@@ -50,6 +50,53 @@ export async function waitForContent(page: Page) {
   await expect(page.locator('[role="status"][aria-label^="Loading"]')).toHaveCount(0, { timeout: 15_000 });
 }
 
+/**
+ * Puts the page at the narrowest phone width with text a quarter larger (large-text settings,
+ * and a stand-in for translations, which run 20-30% longer than English). Call after each `goto`:
+ * the text size lives in the document.
+ */
+export async function narrowScreen(page: Page) {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.addStyleTag({ content: "html { font-size: 125%; }" });
+}
+
+/**
+ * Fails when the screen breaks at this width: it scrolls sideways, or the text of a button,
+ * link, summary, label or pill sticks out of its own box. Text cut off on purpose with an
+ * ellipsis (truncate) is fine, and so is a tab bar that scrolls inside its own container.
+ */
+export async function expectNoLayoutBreaks(page: Page, label = page.url()) {
+  const problems = await page.evaluate(() => {
+    const found: string[] = [];
+    const scroller = document.scrollingElement;
+    if (scroller && scroller.scrollWidth > scroller.clientWidth + 1) {
+      found.push(`the page scrolls sideways (${scroller.scrollWidth}px in ${scroller.clientWidth}px)`);
+    }
+    const targets = document.querySelectorAll<HTMLElement>("main :is(a, button, summary, label, [data-slot='pill'])");
+    for (const el of targets) {
+      if (el.closest(".sr-only, [aria-hidden='true']")) continue;
+      const box = el.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) continue;
+      const truncates = [el, ...el.querySelectorAll<HTMLElement>("*")].some(
+        (node) => getComputedStyle(node).textOverflow === "ellipsis",
+      );
+      if (truncates) continue;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const text = range.getBoundingClientRect();
+      if (text.width === 0) continue;
+      const over = Math.max(text.right - box.right, box.left - text.left);
+      if (over > 1) {
+        found.push(
+          `${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 40)}" sticks out by ${Math.round(over)}px`,
+        );
+      }
+    }
+    return found;
+  });
+  expect(problems, label).toEqual([]);
+}
+
 /** Waits until the app's client code is running, so clicks use the JS paths (toasts, sheets, undo). */
 export async function waitForHydration(page: Page) {
   await page.locator("html[data-hydrated]").waitFor({ state: "attached", timeout: 15_000 });

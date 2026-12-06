@@ -8,8 +8,8 @@ export const loose = {
   "31 means the last day in shorter months.": "31 berarti hari terakhir di bulan yang lebih pendek.",
   "A laptop, next semester's UKT, an emergency buffer. Link a goal to a savings account; moving money into it is your progress.":
     "Laptop, UKT semester depan, dana darurat. Hubungkan target ke rekening tabungan; uang yang masuk ke sana adalah progresmu.",
-  "Add kos, UKT, subscriptions and your allowance once; Folium plans them ahead so you see what's coming and what's safe to spend.":
-    "Tambahkan kos, UKT, langganan, dan uang sakumu sekali saja; Folium merencanakannya agar kamu tahu apa yang akan datang dan berapa yang aman dibelanjakan.",
+  "Add kos, UKT, subscriptions or your allowance once. They show up here when they're due and count toward what's safe to spend.":
+    "Tambahkan kos, UKT, langganan, atau uang sakumu sekali saja. Semuanya muncul di sini saat jatuh tempo dan dihitung dalam berapa yang aman dibelanjakan.",
   "Add one from Money with a single line, or the full form.":
     "Tambahkan dari Keuangan dengan satu baris, atau formulir lengkap.",
   "Amount (one column, signed)": "Jumlah (satu kolom, bertanda)",
@@ -24,8 +24,8 @@ export const loose = {
   Inside: "Di dalam",
   "Leave as top level, or put it under another category of the same kind.":
     "Biarkan di tingkat atas, atau taruh di bawah kategori lain dengan jenis yang sama.",
-  "Lend, borrow or split a bill with friends. Lending moves real money out of an account, so balances stay right, and it never counts as spending.":
-    "Pinjamkan, pinjam, atau bagi tagihan dengan teman. Meminjamkan memindahkan uang sungguhan dari rekening, jadi saldo tetap benar, dan tidak pernah dihitung sebagai pengeluaran.",
+  "Record money you lend or borrow, or split a bill with friends. Loans move real money between accounts but never count as spending.":
+    "Catat uang yang kamu pinjamkan atau pinjam, atau bagi tagihan dengan teman. Pinjaman memindahkan uang sungguhan antar rekening tapi tidak pernah dihitung sebagai pengeluaran.",
   "Loading bills and budgets": "Memuat tagihan dan anggaran",
   "Loading budgets": "Memuat anggaran",
   "Loading categories": "Memuat kategori",
